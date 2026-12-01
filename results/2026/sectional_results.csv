@@ -1,0 +1,9 @@
+challenge,strategy_name,language,engine,environment,interface,regressor,number_of_runs,elapsed_time_avg,elapsed_time_std,elapsed_time_rl,elapsed_time_rh
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,1,2,0.00661218166351315,0.007537373800294203,-0.008938324848689415,0.022162688175715716
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,10,2,0.0034166574478149,0.0009125635639579076,0.001533929322592781,0.005299385573037019
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,100,2,0.004922866821289,0.000597473724490478,0.00369020684054127,0.00615552680203673
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,1000,2,0.04867899417877195,0.0160780111825418,0.015508128009493867,0.08184986034805003
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,10000,2,0.3840137720108032,0.04881936897974477,0.2832935562757804,0.48473398774582604
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,100000,2,5.333948254585266,1.6187675596493218,1.994236553264777,8.673659955905755
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,1000000,2,39.52242624759674,6.90742188292871,25.27158612489767,53.773266370295815
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,10000000,2,401.32681155204773,65.25302605961468,266.70198948983887,535.9516336142566

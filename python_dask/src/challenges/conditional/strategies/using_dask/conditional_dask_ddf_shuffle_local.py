@@ -7,11 +7,12 @@ from spark_agg_methods_common_python.challenges.six_field_test_data.six_test_dat
 from src.challenges.six_field_test_data.dask_cluster import get_dask_client
 from src.challenges.six_field_test_data.six_test_data_for_dask import (
     SHUFFLE_SRC_ROW_GROUPS_PER_PARTITION, SixTestDataSetDask, TChallengeAnswerPythonDask,
-    pick_shuffle_tgt_num_partitions_dask,
+    pick_shuffle_tgt_num_partitions_dask, shuffle_by_key_p2p,
 )
 
-# Hash-shuffle (p2p) the rows between workers so every (grp, subgrp) lives in exactly one partition,
-# then aggregate each partition independently with Polars. No cross-partition merge is needed.
+# Shuffle (p2p, routed by a dense key index so no partition is empty) the rows between workers so every
+# (grp, subgrp) lives in exactly one partition, then aggregate each partition independently with Polars.
+# No cross-partition merge is needed.
 KEYS = ["grp", "subgrp"]
 
 
@@ -38,8 +39,9 @@ def conditional_dask_ddf_shuffle_local(
         exec_params: SixTestExecutionParameters,
         data_set: SixTestDataSetDask,
 ) -> TChallengeAnswerPythonDask:
-    if data_set.data_description.points_per_index > 10**7:
-        # Only num_grp_1 * num_grp_2 output partitions exist, so each holds ~points_per_index rows (OOM at 3_3_100m)
+    if data_set.data_description.points_per_index >= 10**7:
+        # Only num_grp_1 * num_grp_2 output partitions exist, so each holds ~points_per_index rows
+        # (workers are OOM-killed at 3_3_10m and above)
         return "infeasible", "Each key's rows must fit in one worker's memory"
     client = get_dask_client(exec_params)
     ddf = dask.dataframe.read_parquet(
@@ -48,13 +50,13 @@ def conditional_dask_ddf_shuffle_local(
         columns=["grp", "subgrp", "C", "D", "E"],
         split_row_groups=SHUFFLE_SRC_ROW_GROUPS_PER_PARTITION,  # pyright: ignore[reportArgumentType]
     )
-    shuffled = ddf.shuffle(
-        on=KEYS,
-        npartitions=pick_shuffle_tgt_num_partitions_dask(
+    shuffled = shuffle_by_key_p2p(
+        ddf,
+        data_set.data_description,
+        pick_shuffle_tgt_num_partitions_dask(
             exec_params=exec_params,
             data_description=data_set.data_description,
         ),
-        shuffle_method="p2p",
     )
     df = (
         client.compute(shuffled.map_partitions(aggregate_partition, meta=CONDITIONAL_RESULT_PANDAS_SCHEMA))

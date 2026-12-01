@@ -6,6 +6,8 @@ import dask.dataframe
 import pandas as pd
 from dask.bag.core import Bag as DaskBag
 from dask.dataframe import DataFrame as DaskDataFrame
+from dask.dataframe.dask_expr import new_collection
+from dask.dataframe.dask_expr._shuffle import Shuffle
 from spark_agg_methods_common_python.challenges.six_field_test_data.six_test_data_types import (
     TARGET_PARQUET_BATCH_SIZE, SixTestDataChallengeMethodRegistrationBase, SixTestDataSetDescription,
     SixTestExecutionParameters, six_derive_source_test_data_file_path,
@@ -61,12 +63,13 @@ def pick_shuffle_tgt_num_partitions_dask(
         exec_params: SixTestExecutionParameters,
         data_description: SixTestDataSetDescription,
 ) -> int:
-    """Output partition count for a hash shuffle on (grp, subgrp), derived from the data set.
+    """Output partition count for a shuffle on (grp, subgrp), derived from the data set.
 
     Every (grp, subgrp) key has points_per_index rows and lands whole in one partition, so a partition can
     never hold fewer than points_per_index rows and there are at most num_grp_1 * num_grp_2 non-empty partitions.
     Within that cap, use at least default_parallelism partitions, and more when the rows would exceed
-    TARGET_ROWS_PER_PARTITION per partition.
+    TARGET_ROWS_PER_PARTITION per partition. Because the count never exceeds the number of keys,
+    shuffle_by_key_p2p leaves no output partition empty.
     """
     num_keys = data_description.num_grp_1 * data_description.num_grp_2
     num_partitions_for_size = int_divide_round_up(
@@ -74,6 +77,39 @@ def pick_shuffle_tgt_num_partitions_dask(
         TARGET_ROWS_PER_PARTITION,
     )
     return min(num_keys, max(exec_params.default_parallelism, num_partitions_for_size))
+
+
+SHUFFLE_PARTITION_COLUMN = "_partitions"
+
+
+def shuffle_by_key_p2p(
+        ddf: DaskDataFrame,
+        data_description: SixTestDataSetDescription,
+        npartitions: int,
+) -> DaskDataFrame:
+    """p2p-shuffle ddf so that every (grp, subgrp) key lives whole in exactly one of npartitions partitions.
+
+    DataFrame.shuffle(on=...) hashes the key columns, so with few keys some output partitions come out empty
+    (3_3_10 has 9 keys; 9 hash buckets leave 3 empty). Instead assign each key its dense index
+    grp * num_grp_2 + subgrp (grp and subgrp are 0-based) modulo npartitions and have p2p route on that value
+    directly. With npartitions <= num_grp_1 * num_grp_2 every partition then holds at least one key.
+    """
+    num_grp_2 = data_description.num_grp_2
+    num_keys = data_description.num_grp_1 * num_grp_2
+    if not 0 < npartitions <= num_keys:
+        raise ValueError(f"npartitions {npartitions} must be in 1..{num_keys}")
+
+    def assign_partition(pdf: pd.DataFrame) -> pd.DataFrame:
+        key_index = pdf["grp"].astype("int64") * num_grp_2 + pdf["subgrp"].astype("int64")
+        return pdf.assign(**{SHUFFLE_PARTITION_COLUMN: key_index % npartitions})
+
+    meta = ddf._meta.assign(**{SHUFFLE_PARTITION_COLUMN: pd.Series([], dtype="int64")})
+    with_partition = ddf.map_partitions(assign_partition, meta=meta)
+    # Shuffle (unlike DataFrame.shuffle) uses the named column as the output partition number without hashing it,
+    # and drops the column from the result.
+    return new_collection(
+        Shuffle(with_partition.expr, SHUFFLE_PARTITION_COLUMN, npartitions, False, "p2p")
+    )
 
 
 @dataclass(frozen=True)

@@ -7,12 +7,12 @@ from spark_agg_methods_common_python.challenges.six_field_test_data.six_test_dat
 from src.challenges.six_field_test_data.dask_cluster import get_dask_client
 from src.challenges.six_field_test_data.six_test_data_for_dask import (
     SHUFFLE_SRC_ROW_GROUPS_PER_PARTITION, SixTestDataSetDask, TChallengeAnswerPythonDask,
-    pick_shuffle_tgt_num_partitions_dask,
+    pick_shuffle_tgt_num_partitions_dask, shuffle_by_key_p2p,
 )
 
-# Hash-shuffle (p2p) the rows on BOTH keys (grp alone has too few values to spread across workers) so every
-# (grp, subgrp) lives in exactly one partition, aggregate each partition with Polars, then fold the small
-# per-subgroup results into per-group results on the client.
+# Shuffle (p2p, routed by a dense key index so no partition is empty) the rows on BOTH keys (grp alone has
+# too few values to spread across workers) so every (grp, subgrp) lives in exactly one partition, aggregate
+# each partition with Polars, then fold the small per-subgroup results into per-group results on the client.
 KEYS = ["grp", "subgrp"]
 
 
@@ -44,13 +44,13 @@ def bilevel_dask_ddf_shuffle_local(
         columns=["grp", "subgrp", "C", "D", "E"],
         split_row_groups=SHUFFLE_SRC_ROW_GROUPS_PER_PARTITION,  # pyright: ignore[reportArgumentType]
     )
-    shuffled = ddf.shuffle(
-        on=KEYS,
-        npartitions=pick_shuffle_tgt_num_partitions_dask(
+    shuffled = shuffle_by_key_p2p(
+        ddf,
+        data_set.data_description,
+        pick_shuffle_tgt_num_partitions_dask(
             exec_params=exec_params,
             data_description=data_set.data_description,
         ),
-        shuffle_method="p2p",
     )
     subgroup_df: pd.DataFrame = (
         client.compute(

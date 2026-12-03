@@ -1,5 +1,5 @@
 #!python
-# usage: uv run python -m src.summarize_test_results
+# usage: (cd admin; uv run python -m src.summarize_test_results ; cd ..)
 
 import io
 import logging

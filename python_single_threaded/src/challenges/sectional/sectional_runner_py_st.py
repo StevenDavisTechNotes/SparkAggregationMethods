@@ -128,7 +128,7 @@ def do_test_runs(
         x.strategy_name: x for x in SECTIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED}
     keyed_data_sets = {x.data_description.size_code: x for x in prepare_data_sets(args)}
     with SectionalPythonSTRunResultFileWriter() as file:
-        for index, (strategy_name, size_code) in enumerate(itinerary):
+        for index, (strategy_name, size_code) in enumerate(itinerary, start=1):
             challenge_method_registration = keyed_implementation_list[strategy_name]
             data_set = keyed_data_sets[size_code]
             logger.info(

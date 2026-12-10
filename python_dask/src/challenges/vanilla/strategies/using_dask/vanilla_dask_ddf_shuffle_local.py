@@ -36,8 +36,9 @@ def vanilla_dask_ddf_shuffle_local(
         exec_params: SixTestExecutionParameters,
         data_set: SixTestDataSetDask,
 ) -> TChallengeAnswerPythonDask:
-    if data_set.data_description.points_per_index > 10**7:
-        # Only num_grp_1 * num_grp_2 output partitions exist, so each holds ~points_per_index rows (OOM at 3_3_100m)
+    if data_set.data_description.points_per_index >= 10**7:
+        # Only num_grp_1 * num_grp_2 output partitions exist, so each holds ~points_per_index rows
+        # (workers are OOM-killed at 3_3_10m and above)
         return "infeasible", "Each key's rows must fit in one worker's memory"
     client = get_dask_client(exec_params)
     ddf = dask.dataframe.read_parquet(

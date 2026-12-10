@@ -125,7 +125,7 @@ def do_test_runs(
         x.strategy_name: x for x in BILEVEL_STRATEGY_REGISTRY_DASK}
     keyed_data_sets = {x.data_description.size_code: x for x in prepare_data_sets(args)}
     with BilevelDaskRunResultFileWriter() as file:
-        for index, (strategy_name, size_code) in enumerate(itinerary):
+        for index, (strategy_name, size_code) in enumerate(itinerary, start=1):
             challenge_method_registration = keyed_implementation_list[strategy_name]
             data_set = keyed_data_sets[size_code]
             logger.info("Working on %d of %d" % (index, len(itinerary)))

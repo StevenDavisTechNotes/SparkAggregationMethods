@@ -35,6 +35,8 @@ dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,2020,8,57.01603382
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,5020,5,136.31851162910462,7.972013172029323,119.87129194336106,152.76573131484818
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,10200,4,470.6406502723694,7.657128544306011,454.84307535465,486.43822519008876
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,20200,9,1747.711638159222,193.01857072976887,1349.4911676563336,2145.9321086621103
+dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,5020,1,51.677167892456055,,,
+dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,10200,1,222.34197545051572,,,
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,11,5,14.212463283538819,1.168543697821156,11.80161742870648,16.62330913837116
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,21,5,16.447567081451417,1.175662667166845,14.022033938698453,18.873100224204382
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,51,5,25.33835873603821,2.7747573663215737,19.613701363588213,31.063016108488206
@@ -56,6 +58,8 @@ dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,5020,1,24.4154999256134
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,10200,1,19.98045539855957,,,
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,20200,1,145.46206164360046,,,
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,50200,1,334.16576409339905,,,
+dedupe,dedupe_pyspark_rdd_grp,python,pyspark,wsl,rdd,1020,1,0.7278096675872803,,,
+dedupe,dedupe_pyspark_rdd_grp,python,pyspark,wsl,rdd,50200,1,230.73912382125852,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,11,1,17.158035278320312,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,21,1,17.786060333251953,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,51,1,29.188990116119385,,,
@@ -66,3 +70,4 @@ dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,50200,1,407.782389
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,102000,1,7976.987398862839,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,windows,rdd,1020,1,17.659544706344604,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,windows,rdd,20200,1,92.23265266418456,,,
+dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,50200,1,219.79361605644223,,,

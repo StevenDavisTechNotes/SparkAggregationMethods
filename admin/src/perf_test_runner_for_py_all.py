@@ -69,6 +69,8 @@ FLAKY_PYSPARK = re.compile(
     r"|java\.net\.SocketException"
     r"|Python worker failed to connect back"
 )
+# A Dask worker that is still heartbeating while the cluster closes logs this after the runner finished its work.
+DASK_SHUTDOWN_NOISE = re.compile(r"CommClosedError: in <TCP \(closed\) ConnectionPool\.heartbeat_worker ")
 
 
 @dataclass(frozen=True)
@@ -105,7 +107,8 @@ def find_errors(lines: list[str], is_pyspark: bool) -> list[FoundError]:
             block.append(lines[index])
             index += 1
         text = "\n".join(block)
-        found = FoundError(flaky=is_pyspark and FLAKY_PYSPARK.search(text) is not None, text=text)
+        flaky = (is_pyspark and FLAKY_PYSPARK.search(text) is not None) or DASK_SHUTDOWN_NOISE.search(text) is not None
+        found = FoundError(flaky=flaky, text=text)
         errors.append(found)
         child_errors.append(found)
     return errors
@@ -165,7 +168,7 @@ def main() -> None:
                 print(error.text)
             sys.exit(1)
         if errors:
-            logger.warning(f"{runner.module}: ignored {len(errors)} known PySpark flakiness errors")
+            logger.warning(f"{runner.module}: ignored {len(errors)} known flakiness errors")
         output_path.unlink()  # kept only when a real error needs investigating
     analyze_run_results()
     smallest_num_runs, largest_num_runs = summarize_run_count_range()

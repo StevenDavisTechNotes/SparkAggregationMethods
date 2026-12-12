@@ -144,3 +144,7 @@
 0.3625912666320801,dask,2026-12-10T20:47:00.742338,ddf,python,9,900000,conditional_dask_ddf_shuffle_local,
 0.3358006477355957,dask,2026-12-10T20:47:01.352396,ddf,python,9,900000,conditional_dask_ddf_shuffle_local,
 1.1595830917358398,dask,2026-12-10T20:47:02.923318,ddf,python,9,9000000,conditional_dask_ddf_shuffle_local,
+1.4883108139038086,dask,2026-12-11T05:44:55.503301,ddf,python,9,9000000,conditional_dask_ddf_shuffle_local,
+0.3765099048614502,dask,2026-12-11T05:44:56.291700,ddf,python,9,900000,conditional_dask_ddf_shuffle_local,
+1.3546605110168457,dask,2026-12-11T05:44:57.926777,ddf,python,9,9000000,conditional_dask_ddf_shuffle_local,
+0.3950076103210449,dask,2026-12-11T05:44:59.015959,ddf,python,9,900000,conditional_dask_ddf_shuffle_local,

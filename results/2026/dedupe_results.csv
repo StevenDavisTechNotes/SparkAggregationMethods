@@ -14,6 +14,7 @@ dedupe,dedupe_pyspark_df_nested_python,python,pyspark,windows,fluent,50200,3,453
 dedupe,dedupe_pyspark_df_nested_python,python,pyspark,windows,fluent,102000,3,476.608426173528,22.190558534013924,430.8266414119541,522.390210935102
 dedupe,dedupe_pyspark_df_nested_python,python,pyspark,windows,fluent,202000,4,11961.124997019768,500.92800204928284,10927.650425583766,12994.59956845577
 dedupe,dedupe_pyspark_df_nested_python,python,pyspark,windows,fluent,502000,3,41957.69138137499,910.5292121329065,40079.16036805696,43836.222394693024
+dedupe,dedupe_pyspark_df_nested_python,python,pyspark,wsl,fluent,1020,1,0.7251346111297607,,,
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,11,7,41.747161626815796,4.975097799585036,31.482937935498803,52.01138531813279
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,21,5,42.60039644241333,3.4512479162587413,35.480057897585915,49.72073498724074
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,51,5,40.365095901489255,0.8917808842715451,38.52524493804346,42.20494686493505
@@ -24,6 +25,7 @@ dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,1020,7,41.87
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,2020,8,43.08029791712761,3.233279972825196,36.409653392209684,49.750942442045535
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,5020,5,47.905063247680665,2.714414127106309,42.30490121793846,53.50522527742287
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,windows,fluent,10200,6,45.91299716631571,4.5979437231832945,36.42688758696701,55.39910674566441
+dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,wsl,fluent,502,1,1.5654470920562744,,,
 dedupe,dedupe_pyspark_df_nested_w_col,python,pyspark,wsl,fluent,1020,1,1.20328688621521,,,
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,11,3,37.66318368911743,5.109818331089013,27.121015377036343,48.20535200119852
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,21,5,42.46897864341736,5.791116792285796,30.521209861159164,54.41674742567555
@@ -36,8 +38,9 @@ dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,2020,8,57.01603382
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,5020,5,136.31851162910462,7.972013172029323,119.87129194336106,152.76573131484818
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,10200,4,470.6406502723694,7.657128544306011,454.84307535465,486.43822519008876
 dedupe,dedupe_pyspark_df_window,python,pyspark,windows,fluent,20200,9,1747.711638159222,193.01857072976887,1349.4911676563336,2145.9321086621103
+dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,202,1,2.143940687179565,,,
 dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,5020,1,51.677167892456055,,,
-dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,10200,1,222.34197545051572,,,
+dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,10200,2,234.28396785259247,16.888527616773374,199.4409090307126,269.12702667447235
 dedupe,dedupe_pyspark_df_window,python,pyspark,wsl,fluent,20200,1,852.576239824295,,,
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,11,5,14.212463283538819,1.168543697821156,11.80161742870648,16.62330913837116
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,21,5,16.447567081451417,1.175662667166845,14.022033938698453,18.873100224204382
@@ -52,6 +55,7 @@ dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,10200,5,50.
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,20200,12,538.5819260279337,54.55257662736969,426.0334150242431,651.1304370316244
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,windows,pandas,50200,10,4877.709418082237,518.0899370808261,3808.8277155232454,5946.591120641228
 dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,wsl,pandas,2020,1,6.278623580932617,,,
+dedupe,dedupe_pyspark_df_nested_pandas,python,pyspark,wsl,pandas,50200,1,2549.65682888031,,,
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,11,1,26.82214498519897,,,
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,21,1,27.959735870361328,,,
 dedupe,dedupe_pyspark_rdd_grp,python,pyspark,windows,rdd,202,1,28.331356287002563,,,
@@ -74,6 +78,7 @@ dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,10200,1,136.655949
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,50200,1,407.7823898792267,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,windows,rdd,102000,1,7976.987398862839,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,11,1,0.641446590423584,,,
+dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,202,1,1.028993844985962,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,1020,1,1.0190353393554688,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,2020,1,1.4409432411193848,,,
 dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,10200,1,45.16272258758545,,,
@@ -81,6 +86,7 @@ dedupe,dedupe_pyspark_rdd_map_part,python,pyspark,wsl,rdd,50200,1,275.0993056297
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,windows,rdd,1020,1,17.659544706344604,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,windows,rdd,20200,1,92.23265266418456,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,51,1,0.8270108699798584,,,
+dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,2020,1,1.1310293674468994,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,5020,1,2.5902178287506104,,,
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,50200,3,219.00781416893005,1.0067611092135396,216.93074520567308,221.08488313218703
 dedupe,dedupe_pyspark_rdd_reduce,python,pyspark,wsl,rdd,102000,2,4735.3491851091385,36.52999212640067,4659.983428347794,4810.714941870483

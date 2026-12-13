@@ -35,6 +35,7 @@ TESTING_YEAR = 2026
 class SolutionLanguage(str, Enum):
     CSHARP = "csharp"
     PYTHON = "python"
+    RUST = "rust"
     SCALA = "scala"
 
 
@@ -44,6 +45,7 @@ class CalcEngine(str, Enum):
     DASK = "dask"
     FREE_THREADED = "python_free_threaded"
     PYSPARK = "pyspark"
+    RUST_NATIVE = "rust_native"
     SCALA_SPARK = "sc_spark"
     SINGLE_THREADED = "python_single_threaded"
 
@@ -55,6 +57,7 @@ ENGINE_FOLDER_MAP = {
     CalcEngine.DASK: "python_dask",
     CalcEngine.FREE_THREADED: "python_free_threaded",
     CalcEngine.PYSPARK: "py_spark",
+    CalcEngine.RUST_NATIVE: "rust",
     CalcEngine.SCALA_SPARK: "scala_spark",
     CalcEngine.SINGLE_THREADED: "python_single_threaded",
 }

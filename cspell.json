@@ -25,6 +25,7 @@
         "foldby",
         "groupby",
         "grpmap",
+        "hashmap",
         "iloc",
         "isin",
         "keyfunc",
@@ -46,6 +47,8 @@
         "pyrightconfig",
         "pyspark",
         "PYTHONROOT",
+        "rayon",
+        "rustup",
         "sessionization",
         "subgrp",
         "udaf",
@@ -54,7 +57,8 @@
         "unpersist",
         "unshuffled",
         "venv",
-        "winutils"
+        "winutils",
+        "zstd"
     ],
     "ignoreWords": [],
     "import": []

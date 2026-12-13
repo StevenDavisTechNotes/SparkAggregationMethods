@@ -35,6 +35,7 @@ packages the shared `spark_agg_methods_common_python` package for the other sub-
 | `python_free_threaded/` | Threaded + queue-mediated implementations | 3.14t (GIL-free) |
 | `simple_queued_pipelines/` | Git submodule: streaming pipeline components | 3.14t |
 | `scala_spark/` | Scala Spark implementations (`sbt`) | JDK 17 |
+| `rust/` | Rust implementations (`cargo`), vanilla only so far | stable toolchain |
 | `scripts/` | Repo-wide lint/test runners invoked by pre-commit | root env |
 | `results/<year>/` | Consolidated, summarized benchmark output, one row per environment, strategy and size | — |
 
@@ -114,6 +115,9 @@ uv run python scripts/run_all.py --pyright
 
 # Scala
 cd scala_spark; sbt compile; sbt test
+
+# Rust (run from rust/, which is where results/ is written)
+cd rust; cargo build --release; cargo test --release; cargo run --release -- --num-runs 1
 ```
 
 Runners take a consistent CLI: `--runs`, `--size`, `--strategy`,

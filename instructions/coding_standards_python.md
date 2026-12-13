@@ -1,13 +1,10 @@
-# Coding standards
-
-<!-- cSpell: ignore scalafmt, println -->
+# Coding standards: Python
 
 Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAUDE.md` under
-"Conventions". This file covers what the tools do not.
+"Conventions". This file covers what the tools do not. The other languages have their own files:
+[Scala](coding_standards_scala.md), [C#](coding_standards_csharp.md), [Rust](coding_standards_rust.md).
 
-## Python
-
-### Layout and formatting
+## Layout and formatting
 
 - Line length 120, flake8 max complexity 10 (`setup.cfg`).
 - Four-space indent. Multi-line signatures and calls put **one parameter per line, indented
@@ -29,7 +26,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
   `src...` for sub-project code.
 - String quotes: prefer double quotes, but use single quotes to avoid escaping.
 
-### Typing
+## Typing
 
 - Annotate every parameter and return type, including `-> None`. Use built-in generics
   (`list[str]`, `dict[str, Path]`, `X | None`) rather than `typing.List`/`Optional`.
@@ -39,7 +36,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - Pattern-match results with `match`/`case` when a function returns a union (for example
   `RunResultBase | tuple["infeasible", str]`).
 
-### Naming
+## Naming
 
 - Modules, functions, variables: `snake_case`. Classes: `PascalCase`. Test classes:
   `Test_<Subject>`.
@@ -50,7 +47,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - Data-size lists come in pairs: `DATA_SIZE_LIST_<CHALLENGE>_MAXIMAL` and
   `..._MINIMAL` (the minimal list is a subset used for code quality maintenance; the maximal list is used for performance testing).
 
-### Data and paths
+## Data and paths
 
 - **Frozen dataclasses** for arguments, descriptions, registrations and parameter bundles.
 - **`pathlib.Path`** for every filesystem path. Path-deriving helpers in `common_python` return
@@ -60,7 +57,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - **Atomic persistence** Write files via a temp path (`temp_file=True` variant) then `replace` to the final path.
 - Repo-relative paths in registries stay relative (`results/<year>/<environment>/<challenge>_<engine>_runs.csv`).
 
-### Logging
+## Logging
 
 - `logger = logging.getLogger(__name__)` at module level; never `print()` in library or
   strategy code. Call `setup_logging()` only under `if __name__ == "__main__":`.
@@ -69,7 +66,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - **Every file a generator writes gets a `logger.info(f"Creating {path}")`**, logged before the
   write starts. Directory creation and removal are not logged.
 
-### Command-line entry points
+## Command-line entry points
 
 - `argparse`, with a `parse_args()` that returns a frozen `Arguments` dataclass, and a
   `main()` that takes or builds it. `__main__` block: `setup_logging()`, then `main()` inside
@@ -84,7 +81,7 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
     PySpark dedupe) keep that filter in the fallback.
 - The data-generation script (`admin/src/generate_data_files.py`) takes `--overwrite` and `--minimal` (both default `False`). Generator functions accept keyword-only `overwrite: bool = False, minimal: bool = False`.
 
-### Structure
+## Structure
 
 - One strategy per file, one exported function per file.
 - Shared logic goes in one of the folders depending upon how reusable:
@@ -104,70 +101,6 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - `# type: ignore` / `# ty: ignore[...]` always carries the specific reason or rule.
 - Plain `assert` statements are used as safer type hints and when code algorithm is particularly fragile to an assumption. For other cases, a meaningful message should be interpolated.
 
-### Tests
+## Tests
 
 - Co-located `*_test.py`, `pytest`, methods named `test_<behavior>`, and classes named `Test_<Subject>`. Seed random generators (`np.random.seed(0)`) for determinism.
-
-## Scala
-
-The Scala code (`scala_spark/`, Scala 2.12.18, Spark 3.5.9, `sbt`) is older and less
-uniform than the Python. There is no `scalafmt` config. Follow the dominant style below
-and match the file you are editing.
-
-### Layout
-
-- Sources live directly under `scala_spark/src/` (`Compile / scalaSource` is overridden):
-  `challenges/<challenge>/` and `common/`. Package declaration mirrors the directory
-  (`package challenges.vanilla`, `package common`).
-- One `object` per strategy (`VanillaRDDReduce`, `MethodRDDGroupBy`) exposing a `run(...)`
-  with the shared delegate signature; `Runner.scala` holds the registry and `main`.
-- Imports: `java.*`, then `scala.*`, then third-party (`org.apache...`), then project
-  packages (`common.FileHelper`), separated by blank lines. Group braces are spelled
-  `{SparkConf, SparkContext}`; both `{ RDD }` and `{RDD}` appear, prefer no padding.
-
-### Formatting
-
-- Two-space indent. Continuation lines for parameter lists are indented four spaces:
-
-  ```scala
-  def run(
-      dataSize: Long,
-      listData: IndexedSeq[DataPoint],
-      sc: SparkContext,
-      spark: SparkSession): (RDD[AggResult], DataFrame, Dataset[AggResult]) = {
-  ```
-
-- Case-class fields: one per line; column-align the types when the class is a wide record
-  (`FirstName:     String`), otherwise a single space after the colon.
-- Spark pipelines: one call per line, leading dot, two- or four-space extra indent.
-- Remove trailing whitespace on lines you touch (the existing files carry a lot of it).
-- Braces on the same line as the `def`/`if`/`else`; `if (cond)` with a space.
-
-### Naming and types
-
-- `PascalCase` for objects, classes and case classes; `camelCase` for `val`/`def`.
-- Case classes are `final case class`. Result and domain records are immutable; mutable
-  `var` is limited to small helpers (`FileHelper.openAppend`).
-- Column and field names that must match the Python/CSV schemas keep their original casing
-  (`running_sum_of_C`, `mean_of_C`, `FirstName`); do not camel-case them.
-- Prefer explicit return types on public `def`s. Wrap shared tuples in a named case class
-  (`ComputationMethod`, `ItineraryStop`, `RunResult`) rather than passing bare tuples.
-- Prefer `Option` over `null` in new code. Existing strategies return `(rdd, null, null)`
-  for the unused slots of the delegate tuple; keep that convention only where the delegate
-  signature requires it.
-
-### Logging and errors
-
-- Log through a `Serializable` holder with a `@transient lazy val log =
-  Logger.getLogger(getClass.getName)` (`LogHolder`) so it can be used inside closures. Do
-  not use `println` in library code.
-- Fail loudly with an exception carrying the path or name involved
-  (`throw new Exception(s"Unable to delete ${file.getAbsolutePath}")`).
-- Use string interpolation (`s"..."`) rather than concatenation.
-
-### Spark specifics
-
-- Strategy names mirror the Python ones where a counterpart exists; keep the same
-  statistics definitions (sample variance with `count - 1`, `NaN` for undefined results).
-- Spark and shapeless dependencies are declared in `build.sbt`; Spark is `% "provided"`.
-- Cloud (Azure Data Lake) behavior stays behind the `IsCloudMode` flag.

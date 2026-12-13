@@ -28,17 +28,21 @@ To compare syntax and performance, the challenges are implemented across several
 * **`python_dask`**: Parallel computing using the Dask framework (Dask DataFrames, Dask Bags).
 * **`python_single_threaded`**: Baseline implementations using standard single-threaded Python (Pandas, Numpy) for comparison against distributed frameworks.
 * **`python_free_threaded`**: Python implementations utilizing multi-threading and queues for stream processing.
+* **`CSharp`**: .NET implementations (a Microsoft.Data.Analysis DataFrame plus plain LINQ, dictionary, Welford, sort-scan and parallel strategies). Vanilla challenge only so far.
+* **`rust`**: Rust implementations (hash map, two-pass, Welford, sort-scan, dense array and rayon strategies). Vanilla challenge only so far.
 
 *Note: The `common_python` folder contains shared utilities, types, and test harness code used across the Python-based engines.*
 
 ## 🛠 Getting Started
 
-We use **`uv`** for Python dependency management and **`sbt`** for compiling Scala projects.
+We use **`uv`** for Python dependency management, **`sbt`** for Scala, **`dotnet`** for C# and **`cargo`** for Rust.
 
 ### 1. Prerequisites
 
 * **Python environments**: Install `uv`.
 * **Scala environment**: Install `sbt` and Java JDK 17.
+* **C# environment**: Install the .NET 9 SDK.
+* **Rust environment**: Install a stable toolchain with `rustup`, and a C compiler (for example `build-essential` on Ubuntu) because the Parquet reader builds `zstd`.
 
 ### 2. Code Architecture
 
@@ -135,7 +139,36 @@ sbt "runMain challenges.vanilla.Runner"
 sbt "runMain challenges.dedupe.IDERunner"
 ```
 
-### 5. Code Standards (`pre-commit`)
+### 5. Building C# Environment (`dotnet`)
+
+* Install the [.NET 9 SDK](https://dotnet.microsoft.com/download).
+* The `CSharp` directory contains the C# implementations. Run from `CSharp`, because `results/` is written relative to the working directory.
+
+```bash
+cd CSharp
+dotnet build -c Release
+dotnet run -c Release --project CSharpDataFrame -- --num-runs 1
+dotnet run -c Release --project CSharpDataFrame -- --sizes 3_3_1 3_3_10 --strategies VanillaCSharpSingleThreadWelford --num-runs 1
+```
+
+### 6. Building Rust Environment (`cargo`)
+
+* Install `rustup` from <https://rustup.rs> and, on Linux, `build-essential`.
+* The `rust` directory contains the Rust implementations. Run from `rust`, because `results/` is written relative to the working directory.
+
+```bash
+cd rust
+cargo build --release
+cargo test --release
+cargo run --release -- --num-runs 1
+cargo run --release -- --sizes 3_3_1 3_3_10 --strategies vanilla_rust_welford --num-runs 1
+```
+
+Both the C# and Rust runners read the same Parquet and answer files that `admin/src/generate_data_files.py` creates under `SPARK_PERF_TESTING_DATA_LOCATION`, and write run logs in the same format as the Python runners, so `admin`'s summarizer reads every engine alike.
+
+### 7. Code Standards (`pre-commit`)
+
+Per-language style guides: [Python](instructions/coding_standards_python.md), [Scala](instructions/coding_standards_scala.md), [C#](instructions/coding_standards_csharp.md) and [Rust](instructions/coding_standards_rust.md).
 
 We use `pre-commit` to automatically run formatting (`isort`, `autopep8`) and linting (`flake8`, `ty`) before you commit code.
 To install the pre-commit hooks into your local git repository, run:
@@ -195,6 +228,8 @@ uv run python scripts/run_all.py --quick-run
 
 ```
 
+`pre-commit` and `scripts/run_all.py` cover the Python projects only. For Scala, C# and Rust, run the build and tests shown in sections 4 to 6.
+
 To run a specific performance test in a sub-project, use `uv run` locally:
 
 ```bash
@@ -204,7 +239,7 @@ uv run python -m src.perf_test_runner_for_pyspark
 
 ## 📊 Results
 
-When you execute the performance test runners (e.g., `perf_test_runner_for_dask.py`), the system generates CSV output files in the `results/<year>/<environment>/` directories (`<environment>` is `windows` or `wsl`, from `TESTING_ENVIRONMENT` in `perf_test_common.py`). These log files contain execution times, partition counts, data sizes, and correctness verification results, which are used to generate the graphs and performance comparisons seen in the reference articles.
+When you execute the performance test runners (e.g., `perf_test_runner_for_dask.py`, or the C# and Rust runners above), the system generates CSV output files in the `results/<year>/<environment>/` directories (`<environment>` is `windows` or `wsl`, from `TESTING_ENVIRONMENT` in `perf_test_common.py`). These log files contain execution times, partition counts, data sizes, and correctness verification results, which are used to generate the graphs and performance comparisons seen in the reference articles.
 
 ## 📝 License
 

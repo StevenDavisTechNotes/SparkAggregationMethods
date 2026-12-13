@@ -19,7 +19,7 @@ public record VanillaCSharpSingleThreadWelford : VanillaChallengeMethod
         engine: CalcEngine.NATIVE,
         solutionInterface: CSharpSolutionInterface.NONE,
         requiresGpu: false,
-        numericalTolerance: NumericalToleranceExpectations.NUMPY
+        numericalTolerance: NumericalToleranceExpectations.SIMPLE_SUM
     ) { }
 
     public override VanillaGroupResult[] Calculate(DataPoint[] rows, SixTestExecutionParameters execParams)

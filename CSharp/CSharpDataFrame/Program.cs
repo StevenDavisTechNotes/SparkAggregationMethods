@@ -5,14 +5,7 @@ using CSharpDataFrame.SharedBetweenChallenges.CommonTypes;
 using System.Text.RegularExpressions;
 using CSharpDataFrame.Challenges.Vanilla;
 
-string? DEBUG_ARGUMENTS = """
-    --challenges vanilla
-    --random-seed 1234
-    --shuffle false
-    --sizes 3_3_1
-    --strategies vanilla_csharp_st_dataframe_naive
-    --num-executors 0
-""";
+string? DEBUG_ARGUMENTS = null;  // set to a command line string to bypass the real arguments while debugging
 using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddConsole());
 ILogger logger = factory.CreateLogger("Program");
 logger.LogInformation("Running...");
@@ -36,7 +29,7 @@ void ActOnArguments()
     var challengesOption = new Option<string[]>(
         "--challenges",
         getDefaultValue: () => ["vanilla"],
-        "Data sizes to test");
+        "Challenges to run");
 
     var numRunsOption = new Option<int>(
         "--num-runs",
@@ -67,6 +60,11 @@ void ActOnArguments()
     var numExecutorsOption = new Option<int?>(
         "--num-executors",
         "Number of executors to use");
+
+    foreach (var option in new[] { challengesOption, sizesOption, strategiesOption })
+    {
+        option.AllowMultipleArgumentsPerToken = true;
+    }
 
     rootCommand.AddOption(challengesOption);
     rootCommand.AddOption(numRunsOption);
@@ -127,7 +125,6 @@ void ActOnArguments()
                         throw new ArgumentException($"Unknown challenge {challenge}");
                 }
             }
-            serviceProvider.GetRequiredService<VanillaRunnerCSharpDF>().Main(generic_args);
         },
         challengesOption, numRunsOption, randomSeedOption, shuffleOption, sizesOption, strategiesOption, defaultParallelismOption, numExecutorsOption
     );

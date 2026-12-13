@@ -1,12 +1,47 @@
 namespace CSharpDataFrame.SharedBetweenChallenges.CommonTypes;
 
 using System.ComponentModel;
+using System.Reflection;
+using System.Runtime.InteropServices;
 
 static class PerfTestCommonConstants
 {
     public const string ELAPSED_TIME_COLUMN_NAME = "elapsed_time";
-    public const string LOCAL_TEST_DATA_FILE_LOCATION = "d:/temp/SparkPerfTesting";
     public const int LOCAL_NUM_EXECUTORS = 5;
+    public const int TESTING_YEAR = 2026;
+
+    // Same override as the Python projects; the default matches their temp-folder default.
+    public static readonly string LOCAL_TEST_DATA_FILE_LOCATION =
+        Environment.GetEnvironmentVariable("SPARK_PERF_TESTING_DATA_LOCATION")
+        ?? Path.Combine(Path.GetTempPath(), "spark_test_data");
+
+    /// <summary>Keeps results from different environments apart: "windows" or "wsl".</summary>
+    public static readonly string TESTING_ENVIRONMENT = DetectEnvironment();
+
+    private static string DetectEnvironment()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return "windows";
+        }
+        if (OperatingSystem.IsLinux()
+            && File.ReadAllText("/proc/sys/kernel/osrelease").Contains("microsoft", StringComparison.OrdinalIgnoreCase))
+        {
+            return "wsl";
+        }
+        throw new PlatformNotSupportedException($"Unsupported environment: {RuntimeInformation.OSDescription}");
+    }
+
+    public static string ConstructResultFilePath(string fileName)
+        => Path.Combine("results", TESTING_YEAR.ToString(), TESTING_ENVIRONMENT, fileName);
+}
+
+public static class EnumDescriptionExtensions
+{
+    /// <summary>The [Description] text, which is the value the shared result files use.</summary>
+    public static string Describe(this Enum value)
+        => value.GetType().GetField(value.ToString())!.GetCustomAttribute<DescriptionAttribute>()?.Description
+            ?? value.ToString();
 }
 
 public enum SolutionLanguage

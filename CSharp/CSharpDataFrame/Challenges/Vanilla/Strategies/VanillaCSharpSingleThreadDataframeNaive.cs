@@ -16,7 +16,7 @@ public record VanillaCSharpSingleThreadDataframeNaive : VanillaChallengeMethod
         engine: CalcEngine.DATA_FRAME,
         solutionInterface: CSharpSolutionInterface.MSFT_DATA_FRAME,
         requiresGpu: false,
-        numericalTolerance: NumericalToleranceExpectations.NUMPY
+        numericalTolerance: NumericalToleranceExpectations.SIMPLE_SUM
     ) { }
 
     public override VanillaGroupResult[] Calculate(DataPoint[] rows, SixTestExecutionParameters execParams)

@@ -21,12 +21,12 @@ public record DataPoint
     public int Id { get; init; }
     public int Grp { get; init; }
     public int SubGrp { get; init; }
-    public float A { get; init; }
-    public float B { get; init; }
-    public float C { get; init; }
-    public float D { get; init; }
-    public float E { get; init; }
-    public float F { get; init; }
+    public int A { get; init; }
+    public int B { get; init; }
+    public double C { get; init; }
+    public double D { get; init; }
+    public double E { get; init; }
+    public double F { get; init; }
 }
 
 public record SubTotal
@@ -61,7 +61,11 @@ public abstract class SixTestDataSetDescription : DataSetDescriptionBase
     numSourceRows: numGrp1 * numGrp2 * pointsPerIndex,
     sizeCode: sizeCode
     )
-    { }
+    {
+        NumGrp1 = numGrp1;
+        NumGrp2 = numGrp2;
+        PointsPerIndex = pointsPerIndex;
+    }
 
 
     public static Dictionary<Challenge, string> SixDeriveExpectedAnswerDataFilePathsCsv(
@@ -79,7 +83,7 @@ public abstract class SixTestDataSetDescription : DataSetDescriptionBase
             string filePath = Path.Combine(
                 PerfTestCommonConstants.LOCAL_TEST_DATA_FILE_LOCATION,
                 "SixField_Test_Data",
-                $"{challenge}_answer_data_{numGrp1}_{numGrp2}_{repetition}{tempPostfix}.csv");
+                $"{challenge.Describe()}_answer_data_{numGrp1}_{numGrp2}_{repetition}{tempPostfix}.csv");
             answerFileNames[challenge] = filePath;
         }
 

@@ -18,7 +18,13 @@ pub struct Sums {
 
 impl Default for Sums {
     fn default() -> Self {
-        Sums { count: 0, sum_c: 0.0, max_d: f64::NEG_INFINITY, sum_e: 0.0, sum_e2: 0.0 }
+        Sums {
+            count: 0,
+            sum_c: 0.0,
+            max_d: f64::NEG_INFINITY,
+            sum_e: 0.0,
+            sum_e2: 0.0,
+        }
     }
 }
 
@@ -45,7 +51,7 @@ impl Sums {
         self.sum_e2 += other.sum_e2;
     }
 
-    pub fn to_result(&self, key: GroupKey) -> VanillaGroupResult {
+    pub fn to_result(self, key: GroupKey) -> VanillaGroupResult {
         let n = self.count as f64;
         let mean_e = self.sum_e / n;
         let var = self.sum_e2 / n - mean_e * mean_e;

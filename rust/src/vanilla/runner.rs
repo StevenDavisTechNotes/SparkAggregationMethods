@@ -33,7 +33,9 @@ fn run_log_file_name() -> String {
 }
 
 fn registration_file_path() -> std::path::PathBuf {
-    Path::new("results").join(TESTING_YEAR.to_string()).join("challenge_strategy_registration.json")
+    Path::new("results")
+        .join(TESTING_YEAR.to_string())
+        .join("challenge_strategy_registration.json")
 }
 
 /// Merges this engine's strategies into results/<year>/challenge_strategy_registration.json,
@@ -51,7 +53,9 @@ fn update_challenge_registration(strategies: &[VanillaStrategy]) -> Result<()> {
         .context("registration language entry is not an object")?
         .entry(ENGINE)
         .or_insert_with(|| json!({}));
-    let challenges = challenges.as_object_mut().context("registration engine entry is not an object")?;
+    let challenges = challenges
+        .as_object_mut()
+        .context("registration engine entry is not an object")?;
 
     let mut result_file_paths = challenges
         .get(CHALLENGE)
@@ -61,10 +65,17 @@ fn update_challenge_registration(strategies: &[VanillaStrategy]) -> Result<()> {
         .unwrap_or_default();
     result_file_paths.insert(
         testing_environment()?.to_string(),
-        json!(result_file_path(&run_log_file_name())?.to_string_lossy().replace('\\', "/")),
+        json!(
+            result_file_path(&run_log_file_name())?
+                .to_string_lossy()
+                .replace('\\', "/")
+        ),
     );
     challenges.insert(CHALLENGE.to_string(), json!({ "result_file_path": result_file_paths }));
-    let entry = challenges.get_mut(CHALLENGE).and_then(Value::as_object_mut).expect("just inserted");
+    let entry = challenges
+        .get_mut(CHALLENGE)
+        .and_then(Value::as_object_mut)
+        .expect("just inserted");
     entry.insert("regressor_column_name".into(), json!(REGRESSOR_COLUMN_NAME));
     entry.insert("elapsed_time_column_name".into(), json!(ELAPSED_TIME_COLUMN_NAME));
     entry.insert(
@@ -121,7 +132,13 @@ impl RunResultFileWriter {
         Ok(RunResultFileWriter { file })
     }
 
-    fn write(&mut self, strategy: &VanillaStrategy, size: &DataSize, elapsed: Duration, num_output_rows: usize) -> Result<()> {
+    fn write(
+        &mut self,
+        strategy: &VanillaStrategy,
+        size: &DataSize,
+        elapsed: Duration,
+        num_output_rows: usize,
+    ) -> Result<()> {
         writeln!(
             self.file,
             "{},{ENGINE},{},{INTERFACE},{LANGUAGE},{num_output_rows},{},{},",
@@ -143,7 +160,12 @@ fn verify_answer(
     mut actual: Vec<VanillaGroupResult>,
 ) -> Result<()> {
     if actual.len() != expected.len() {
-        bail!("{} returned {} rows, expected {}", strategy.name, actual.len(), expected.len());
+        bail!(
+            "{} returned {} rows, expected {}",
+            strategy.name,
+            actual.len(),
+            expected.len()
+        );
     }
     actual.sort_by_key(|r| (r.grp, r.subgrp));
     let mut max_abs_diff = 0.0_f64;
@@ -161,9 +183,12 @@ fn verify_answer(
         }
     }
     let allowed = strategy.numerical_tolerance * (size.points_per_index as f64 / 1e5).max(1.0);
-    // negated comparison so NaN fails too
-    if !(max_abs_diff < allowed) {
-        bail!("{}: abs_diff={max_abs_diff} >= numerical_tolerance={allowed}", strategy.name);
+    // an incomparable (NaN) difference fails too
+    if max_abs_diff.partial_cmp(&allowed) != Some(std::cmp::Ordering::Less) {
+        bail!(
+            "{}: abs_diff={max_abs_diff} >= numerical_tolerance={allowed}",
+            strategy.name
+        );
     }
     Ok(())
 }

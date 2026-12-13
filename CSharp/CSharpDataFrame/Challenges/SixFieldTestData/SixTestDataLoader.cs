@@ -37,8 +37,15 @@ public static class SixTestDataLoader
             {
                 rows[next++] = new DataPoint
                 {
-                    Id = id[i], Grp = grp[i], SubGrp = subgrp[i], A = a[i], B = b[i],
-                    C = c[i], D = d[i], E = e[i], F = f[i],
+                    Id = id[i],
+                    Grp = grp[i],
+                    SubGrp = subgrp[i],
+                    A = a[i],
+                    B = b[i],
+                    C = c[i],
+                    D = d[i],
+                    E = e[i],
+                    F = f[i],
                 };
             }
         }

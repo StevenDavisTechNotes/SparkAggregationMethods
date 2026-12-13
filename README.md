@@ -228,7 +228,11 @@ uv run python scripts/run_all.py --quick-run
 
 ```
 
-`pre-commit` and `scripts/run_all.py` cover the Python projects only. For Scala, C# and Rust, run the build and tests shown in sections 4 to 6.
+`scripts/run_all.py` covers the Python projects. `scripts/run_native.py` does the same for C# and Rust, and is also a pre-commit hook: `dotnet format whitespace` and `cargo fmt` rewrite files, `dotnet build -warnaserror` and `cargo clippy -D warnings` check them, and `cargo test --release` runs the Rust tests. Style is configured in `CSharp/.editorconfig` and `rust/rustfmt.toml`. Scala has no automated checks; use the build and tests in section 4.
+
+```bash
+uv run python scripts/run_native.py [--format] [--check] [--test] [--exclude CSharp|rust]
+```
 
 To run a specific performance test in a sub-project, use `uv run` locally:
 

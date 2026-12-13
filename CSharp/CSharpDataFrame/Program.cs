@@ -129,11 +129,14 @@ void ActOnArguments()
         challengesOption, numRunsOption, randomSeedOption, shuffleOption, sizesOption, strategiesOption, defaultParallelismOption, numExecutorsOption
     );
     string[] arguments_to_use;
-    if (DEBUG_ARGUMENTS != null) {
+    if (DEBUG_ARGUMENTS != null)
+    {
         var draft = DEBUG_ARGUMENTS.Trim();
         draft = Regex.Replace(draft, @"\s+", " ");
         arguments_to_use = draft.Split(' ');
-    } else {
+    }
+    else
+    {
         arguments_to_use = args;
     }
     rootCommand.Invoke(arguments_to_use);

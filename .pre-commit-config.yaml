@@ -45,3 +45,24 @@ repos:
     always_run: true
     pass_filenames: false
     stages: [pre-push]
+
+  - id: native-format
+    name: dotnet format and cargo fmt
+    entry: uv run python scripts/run_native.py --format
+    language: system
+    always_run: true
+    pass_filenames: false
+
+  - id: native-check
+    name: dotnet build and cargo clippy (warnings are errors)
+    entry: uv run python scripts/run_native.py --check
+    language: system
+    always_run: true
+    pass_filenames: false
+
+  - id: native-test
+    name: cargo test
+    entry: uv run python scripts/run_native.py --test
+    language: system
+    always_run: true
+    pass_filenames: false

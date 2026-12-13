@@ -61,14 +61,38 @@ impl DataSize {
 }
 
 pub const DATA_SIZES: [DataSize; 8] = [
-    DataSize { code: "3_3_1", points_per_index: 1 },
-    DataSize { code: "3_3_10", points_per_index: 10 },
-    DataSize { code: "3_3_100", points_per_index: 100 },
-    DataSize { code: "3_3_1k", points_per_index: 1_000 },
-    DataSize { code: "3_3_10k", points_per_index: 10_000 },
-    DataSize { code: "3_3_100k", points_per_index: 100_000 },
-    DataSize { code: "3_3_1m", points_per_index: 1_000_000 },
-    DataSize { code: "3_3_10m", points_per_index: 10_000_000 },
+    DataSize {
+        code: "3_3_1",
+        points_per_index: 1,
+    },
+    DataSize {
+        code: "3_3_10",
+        points_per_index: 10,
+    },
+    DataSize {
+        code: "3_3_100",
+        points_per_index: 100,
+    },
+    DataSize {
+        code: "3_3_1k",
+        points_per_index: 1_000,
+    },
+    DataSize {
+        code: "3_3_10k",
+        points_per_index: 10_000,
+    },
+    DataSize {
+        code: "3_3_100k",
+        points_per_index: 100_000,
+    },
+    DataSize {
+        code: "3_3_1m",
+        points_per_index: 1_000_000,
+    },
+    DataSize {
+        code: "3_3_10m",
+        points_per_index: 10_000_000,
+    },
 ];
 
 /// The source columns vanilla needs, one vector per column.
@@ -156,10 +180,7 @@ pub fn load_source_data(size: &DataSize) -> Result<DataPoints> {
 
 /// Reads the expected vanilla answer, ordered by (grp, subgrp).
 pub fn load_vanilla_answer(size: &DataSize) -> Result<Vec<VanillaGroupResult>> {
-    let path = data_location().join(format!(
-        "vanilla_answer_data_3_3_{}.csv",
-        size.points_per_index
-    ));
+    let path = data_location().join(format!("vanilla_answer_data_3_3_{}.csv", size.points_per_index));
     let mut reader = csv::Reader::from_path(&path).with_context(|| format!("opening {}", path.display()))?;
     let headers = reader.headers()?.clone();
     let column = |name: &str| {

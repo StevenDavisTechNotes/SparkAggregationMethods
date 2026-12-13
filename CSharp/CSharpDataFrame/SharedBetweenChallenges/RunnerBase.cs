@@ -7,7 +7,7 @@ using CSharpDataFrame.SharedBetweenChallenges.CommonTypes;
 
 public abstract class RunResultFileWriterBase<TSolutionInterface> : IDisposable
 {
-    private StreamWriter _file ;
+    private StreamWriter _file;
     public SolutionLanguage Language { get; }
     public CalcEngine Engine { get; }
     protected readonly Type _persistedRowType;

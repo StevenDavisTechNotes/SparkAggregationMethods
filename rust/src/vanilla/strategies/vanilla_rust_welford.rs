@@ -15,7 +15,13 @@ struct Welford {
 
 impl Default for Welford {
     fn default() -> Self {
-        Welford { count: 0, sum_c: 0.0, max_d: f64::NEG_INFINITY, mean_e: 0.0, m2_e: 0.0 }
+        Welford {
+            count: 0,
+            sum_c: 0.0,
+            max_d: f64::NEG_INFINITY,
+            mean_e: 0.0,
+            m2_e: 0.0,
+        }
     }
 }
 

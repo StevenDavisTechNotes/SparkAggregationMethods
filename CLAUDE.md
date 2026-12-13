@@ -113,6 +113,8 @@ uv run python scripts/run_all.py --flake8
 uv run python scripts/run_all.py --autopep8
 uv run python scripts/run_all.py --ty
 uv run python scripts/run_all.py --quick-run
+# C# and Rust: dotnet format / cargo fmt, then dotnet build -warnaserror / cargo clippy -D warnings, then cargo test
+uv run python scripts/run_native.py [--format] [--check] [--test] [--exclude CSharp|rust]
 # pyright is opt-in (not run by pre-commit, not in the default set); uses the global npm install
 # (`npm install -g pyright`) with each project's own .venv
 uv run python scripts/run_all.py --pyright
@@ -258,8 +260,8 @@ uv run pre-commit install
 cd simple_queued_pipelines; uv run pre-commit install; cd ..
 ```
 
-On commit: isort, autopep8, flake8, `ty`, and the fast test suite (`py_spark`
-excluded). On push: the full test suite.
+On commit: isort, autopep8, flake8, `ty`, the fast test suite (`py_spark`
+excluded), and `scripts/run_native.py` (`dotnet format`/`cargo fmt`, `dotnet build -warnaserror`/`cargo clippy`, `cargo test`). On push: the full test suite.
 
 ## In-flight work and known rough edges
 

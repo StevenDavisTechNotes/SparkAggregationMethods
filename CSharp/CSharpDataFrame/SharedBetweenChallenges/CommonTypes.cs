@@ -131,10 +131,10 @@ public record ChallengeMethodCSharp : ChallengeMethodBase
         CSharpSolutionInterface solutionInterface,
         bool requiresGpu
     ) : base(
-        strategyName: strategyName, 
-        language: SolutionLanguage.CSHARP, 
-        engine: engine, 
-        solutionInterface: solutionInterface, 
+        strategyName: strategyName,
+        language: SolutionLanguage.CSHARP,
+        engine: engine,
+        solutionInterface: solutionInterface,
         requiresGpu: requiresGpu
         )
     {

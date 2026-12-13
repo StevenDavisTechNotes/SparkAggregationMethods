@@ -33,11 +33,14 @@ TESTING_YEAR = 2026
 
 
 class SolutionLanguage(str, Enum):
+    CSHARP = "csharp"
     PYTHON = "python"
     SCALA = "scala"
 
 
 class CalcEngine(str, Enum):
+    CSHARP_DATA_FRAME = "df"
+    CSHARP_NATIVE = "native"
     DASK = "dask"
     FREE_THREADED = "python_free_threaded"
     PYSPARK = "pyspark"
@@ -45,7 +48,10 @@ class CalcEngine(str, Enum):
     SINGLE_THREADED = "python_single_threaded"
 
 
+# Several engines may share one folder (the two C# engines do).
 ENGINE_FOLDER_MAP = {
+    CalcEngine.CSHARP_DATA_FRAME: "CSharp",
+    CalcEngine.CSHARP_NATIVE: "CSharp",
     CalcEngine.DASK: "python_dask",
     CalcEngine.FREE_THREADED: "python_free_threaded",
     CalcEngine.PYSPARK: "py_spark",

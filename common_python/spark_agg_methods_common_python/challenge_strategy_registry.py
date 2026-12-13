@@ -55,7 +55,7 @@ def read_single_repo_challenge_strategy_registration(
 def read_challenge_strategy_registration_consolidated(
 ) -> ChallengeRegistryFileType:
     registries: list[ChallengeRegistryFileType] = []
-    for folder_name in ENGINE_FOLDER_MAP.values():
+    for folder_name in dict.fromkeys(ENGINE_FOLDER_MAP.values()):
         registry_file_path = Path("..") / folder_name / REGISTRY_FILE_PATH
         registry = read_single_repo_challenge_strategy_registration(registry_file_path)
         registries.append(registry)

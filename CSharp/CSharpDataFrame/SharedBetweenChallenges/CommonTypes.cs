@@ -72,7 +72,7 @@ public enum Challenge
     CONDITIONAL,
     [Description("sectional")]
     SECTIONAL,
-    [Description("deduplication")]
+    [Description("dedupe")]
     DEDUPLICATION
 }
 

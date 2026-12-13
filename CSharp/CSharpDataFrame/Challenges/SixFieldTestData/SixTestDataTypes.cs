@@ -142,11 +142,6 @@ public class SixTestDataSetAnswers
     }
 }
 
-public record SixTestExecutionParameters(
-    int defaultParallelism, int numExecutors
-) : ExecutionParametersBase(defaultParallelism, numExecutors);
-
-
 public record SixTestDataSetWAnswers(
     int NumSourceRows,
     int SrcNumPartitions,

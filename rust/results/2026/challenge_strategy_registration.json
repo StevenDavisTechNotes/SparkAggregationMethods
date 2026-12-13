@@ -1,0 +1,79 @@
+{
+    "rust": {
+        "rust_native": {
+            "vanilla": {
+                "result_file_path": {
+                    "wsl": "results/2026/wsl/vanilla_rust_rust_native_runs.csv"
+                },
+                "regressor_column_name": "num_source_rows",
+                "elapsed_time_column_name": "elapsed_time",
+                "strategies": [
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_hashmap_sums",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    },
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_two_pass_groups",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    },
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_welford",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    },
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_sort_scan",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    },
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_dense_array",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    },
+                    {
+                        "language": "rust",
+                        "engine": "rust_native",
+                        "challenge": "vanilla",
+                        "interface": "none",
+                        "strategy_name": "vanilla_rust_rayon_partitioned",
+                        "numerical_tolerance": 1e-11,
+                        "requires_gpu": false
+                    }
+                ],
+                "expected_regressor_values": [
+                    9,
+                    90,
+                    900,
+                    9000,
+                    90000,
+                    900000,
+                    9000000,
+                    90000000
+                ]
+            }
+        }
+    }
+}

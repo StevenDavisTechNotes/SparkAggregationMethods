@@ -227,6 +227,8 @@ vanilla,vanilla_py_ft_queue_pd_prog_numpy_1_reader,python,python_free_threaded,w
 vanilla,vanilla_py_ft_queue_pd_prog_numpy_1_reader,python,python_free_threaded,wsl,queues,900000,2,0.36524510383605957,0.0938488933413899,0.17162357653283314,0.558866631139286
 vanilla,vanilla_py_ft_queue_pd_prog_numpy_1_reader,python,python_free_threaded,wsl,queues,9000000,2,2.953635573387146,0.09200572736231145,2.763816718648681,3.143454428125611
 vanilla,vanilla_py_ft_queue_pd_prog_numpy_1_reader,python,python_free_threaded,wsl,queues,90000000,2,33.793941497802734,6.1804071221417365,21.043020056547316,46.54486293905815
+vanilla,vanilla_pyspark_df_grp_builtin,python,pyspark,wsl,sql,9,1,0.473219633102417,,,
+vanilla,vanilla_pyspark_sql,python,pyspark,wsl,sql,9,1,3.402770519256592,,,
 vanilla,vanilla_rust_dense_array,rust,rust_native,wsl,none,9,3,0.00017632599999999998,6.762014168130675e-05,3.681753439488736e-05,0.0003158344656051126
 vanilla,vanilla_rust_dense_array,rust,rust_native,wsl,none,90,3,0.00026472433333333336,0.00020804088818386963,-0.00016448898051099186,0.0006939376471776586
 vanilla,vanilla_rust_dense_array,rust,rust_native,wsl,none,900,3,0.0007410950000000001,0.0010177065410873606,-0.0013585557024863785,0.002840745702486379

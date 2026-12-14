@@ -1,0 +1,3 @@
+ elapsed_time,engine,finished_at,interface,language,num_output_rows,num_source_rows,strategy_name,
+3.402770519256592,pyspark,2026-12-14T08:43:36.690930,sql,python,9,9,vanilla_pyspark_sql,
+0.473219633102417,pyspark,2026-12-14T08:43:37.309942,sql,python,9,9,vanilla_pyspark_df_grp_builtin,

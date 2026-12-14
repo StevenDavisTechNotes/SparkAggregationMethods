@@ -1,12 +1,31 @@
 # Spark Aggregation Methods
 
-Welcome to the **Spark Aggregation Methods** repository. This project serves as a comprehensive benchmark, sandbox, and reference implementation for complex data aggregation patterns. It explores how to perform various types of aggregations across multiple data processing frameworks, comparing their ease of implementation, syntax, and performance.
+Welcome to the **Spark Aggregation Methods** repository. This project serves as a benchmark, sandbox, and reference implementation for complex data aggregation patterns. It explores how to perform various types of aggregations across multiple data processing frameworks, comparing their ease of implementation, syntax, and performance.
 
 This codebase acts as the companion code and continuation of the methodologies explored in [Steven Davis's Tech Notes](https://stevendavistechnotes.blogspot.com/) regarding Apache Spark aggregations.
 
+## 📋 Status
+
+Which challenge is implemented on which engine, and for which of those there are 2026 timings. The number in parentheses is the count of registered strategies.
+
+| Challenge | PySpark | Dask | Python single-threaded | Python free-threaded | Scala Spark | C# | Rust |
+|---|---|---|---|---|---|---|---|
+| vanilla | 🚧 (8) | ✅ (11) | ✅ (10) | ✅ (2) | 🚧 (6) | ✅ (6) | ✅ (6) |
+| bilevel | ✅ (12) | ✅ (6) | ✅ (10) | ❌ | ❌ | ❌ | ❌ |
+| conditional | ✅ (14) | ✅ (6) | ✅ (9) | ❌ | ❌ | ❌ | ❌ |
+| sectional | 🚧 (9) | ❌ | ✅ (1) | ❌ | ❌ | ❌ | ❌ |
+| dedupe | ✅ (7) | ❌ | ❌ | ❌ | 🚧 | ❌ | ❌ |
+
+* ✅ implemented, with 2026 timings.
+* 🚧 implemented, but no 2026 timings: the PySpark vanilla and sectional runs have not completed yet, and Scala was last run in 2018 (its dedupe code is not registered).
+* ❌ not implemented.
+* C# counts are 1 DataFrame strategy plus 5 native ones.
+
+Timings are indicative; read [METHODOLOGY.md](METHODOLOGY.md) before comparing engines.
+
 ## 🎯 The Challenges
 
-The project implements solutions for five distinct aggregation patterns. Each challenge represents a common real-world data processing scenario:
+The project defines five aggregation patterns; no engine implements all five (see [Status](#-status)). Each challenge represents a common real-world data processing scenario:
 
 1. **Vanilla Aggregation**: Standard GroupBy and reduction operations.
    * *Reference*: [Apache Spark Vanilla Aggregate Example](https://stevendavistechnotes.blogspot.com/2018/06/apache-spark-vanilla-aggregate-example.html)
@@ -14,7 +33,7 @@ The project implements solutions for five distinct aggregation patterns. Each ch
    * *Reference*: [Apache Spark Conditional Aggregation](https://stevendavistechnotes.blogspot.com/2018/06/apache-spark-conditional-aggregation.html)
 3. **Bi-Level Aggregation**: Performing aggregations at a sub-group level and then aggregating those results up to a parent-group level.
    * *Reference*: [Apache Spark Bi-Level Aggregation](https://stevendavistechnotes.blogspot.com/2018/06/apache-spark-bi-level-aggregation.html)
-4. **Sectional (Sequential) Processing**: Processing ordered data where calculations depend on the previous row's state (e.g., sessionization or cumulative calculations).
+4. **Sectional (Sequential) Processing**: Processing ordered data where calculations depend on the previous row's state (here: student transcripts whose header, trimester and class lines are consecutive rows that can straddle partition boundaries).
    * *Reference*: [Apache Spark Sequential Processing](https://stevendavistechnotes.blogspot.com/2018/07/apache-spark-sequential-processing.html)
 5. **Deduplication**: Efficiently removing duplicate records based on complex matching criteria or prioritizing certain records.
    * *Reference*: [Apache Spark Deduplication](https://stevendavistechnotes.blogspot.com/2018/08/apache-spark-dedupe-deduplication.html)
@@ -24,9 +43,9 @@ The project implements solutions for five distinct aggregation patterns. Each ch
 To compare syntax and performance, the challenges are implemented across several different computation engines, separated into their respective top-level directories:
 
 * **`py_spark`**: Apache Spark implementations using the Python API (RDDs, DataFrames, Pandas UDFs).
-* **`scala_spark`**: Apache Spark implementations using the native Scala API (RDDs, Datasets/DataFrames, UDAFs).
-* **`python_dask`**: Parallel computing using the Dask framework (Dask DataFrames, Dask Bags).
-* **`python_single_threaded`**: Baseline implementations using standard single-threaded Python (Pandas, Numpy) for comparison against distributed frameworks.
+* **`scala_spark`**: Apache Spark implementations using the native Scala API (RDDs, Datasets/DataFrames, UDAFs). Not part of the routine benchmark: last run in 2018, no 2026 timings.
+* **`python_dask`**: Parallel computing using the Dask framework (DataFrames, Bags, Delayed, Futures, Actors).
+* **`python_single_threaded`**: Baseline implementations using standard single-threaded Python (pandas, Polars, NumPy, Numba, PyArrow) for comparison against distributed frameworks.
 * **`python_free_threaded`**: Python implementations utilizing multi-threading and queues for stream processing.
 * **`CSharp`**: .NET implementations (a Microsoft.Data.Analysis DataFrame plus plain LINQ, dictionary, Welford, sort-scan and parallel strategies). Vanilla challenge only so far.
 * **`rust`**: Rust implementations (hash map, two-pass, Welford, sort-scan, dense array and rayon strategies). Vanilla challenge only so far.
@@ -149,7 +168,10 @@ cd CSharp
 dotnet build -c Release
 dotnet run -c Release --project CSharpDataFrame -- --num-runs 1
 dotnet run -c Release --project CSharpDataFrame -- --sizes 3_3_1 3_3_10 --strategies VanillaCSharpSingleThreadWelford --num-runs 1
+dotnet run -c Release --project CSharpDataFrame -- --target-num-samples 3
 ```
+
+`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`.
 
 ### 6. Building Rust Environment (`cargo`)
 
@@ -162,7 +184,10 @@ cargo build --release
 cargo test --release
 cargo run --release -- --num-runs 1
 cargo run --release -- --sizes 3_3_1 3_3_10 --strategies vanilla_rust_welford --num-runs 1
+cargo run --release -- --target-num-samples 3
 ```
+
+`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`.
 
 Both the C# and Rust runners read the same Parquet and answer files that `admin/src/generate_data_files.py` creates under `SPARK_PERF_TESTING_DATA_LOCATION`, and write run logs in the same format as the Python runners, so `admin`'s summarizer reads every engine alike.
 
@@ -241,9 +266,16 @@ cd py_spark
 uv run python -m src.perf_test_runner_for_pyspark
 ```
 
+To advance every engine except Scala by one sample (the Python, Rust and C# runners, each started with `--target-num-samples <smallest count + 1>`; the PySpark part takes hours):
+
+```bash
+cd admin
+uv run python -O -m src.perf_test_runner_for_py_all
+```
+
 ## 📊 Results
 
-When you execute the performance test runners (e.g., `perf_test_runner_for_dask.py`, or the C# and Rust runners above), the system generates CSV output files in the `results/<year>/<environment>/` directories (`<environment>` is `windows` or `wsl`, from `TESTING_ENVIRONMENT` in `perf_test_common.py`). These log files contain execution times, partition counts, data sizes, and correctness verification results, which are used to generate the graphs and performance comparisons seen in the reference articles.
+When you execute the performance test runners (e.g., `perf_test_runner_for_dask.py`, or the C# and Rust runners above), the system generates CSV output files in the `<engine>/results/<year>/<environment>/` directories (`<environment>` is `windows` or `wsl`, from `TESTING_ENVIRONMENT` in `perf_test_common.py`). Each row of a log holds the elapsed time, finish time, source and output row counts, and strategy name of one run. A run whose answer fails verification aborts and logs nothing. `admin/src/summarize_test_results.py` consolidates the logs into `results/<year>/<challenge>_results.csv`. [METHODOLOGY.md](METHODOLOGY.md) explains what is timed and how far to trust it.
 
 ## 📝 License
 

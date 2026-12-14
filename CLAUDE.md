@@ -10,6 +10,7 @@ A benchmark / reference implementation comparing **five data aggregation
 challenges** implemented across **several compute engines** (PySpark, Dask,
 single-threaded Python, free-threaded Python, Scala Spark, C# and Rust). It is companion code
 for [Steven Davis's Tech Notes](https://stevendavistechnotes.blogspot.com/).
+`README.md` has the challenge x engine status matrix and `METHODOLOGY.md` says what is timed and how far to trust it.
 
 The interesting artifact is the *matrix*: challenge x engine x strategy. Most
 work involves adding or maintaining a **strategy** — one concrete way of solving
@@ -96,6 +97,13 @@ cd python_dask; uv run python -O -m src.perf_test_runner_for_dask
 
 # Smoke test: every challenge of one engine, smallest sizes, single pass, unshuffled
 cd python_dask; uv run python -m src.perf_test_runner_for_dask --quick
+
+# Advance every engine's results by one sample per cell: py_ft, py_st, Rust, C#, Dask, PySpark (not Scala).
+# Runs each with --target-num-samples <smallest number_of_runs + 1>; the PySpark part takes hours
+cd admin; uv run python -O -m src.perf_test_runner_for_py_all
+
+# C# and Rust spell the runner flags --num-runs, --sizes, --strategies, and both accept --target-num-samples
+# (top up to N timings per cell; exclusive with --num-runs)
 
 # Refresh the strategy registry without benchmarking (one engine, then all of them)
 cd python_dask; uv run python -m src.perf_test_runner_for_dask --runs 0
@@ -235,6 +243,13 @@ language you are changing before writing new code. The rules below are the ones 
   Dask partition or chunk, per single-threaded batch). Derive any row-based sizing from it rather than adding a
   per-strategy constant, so result differences reflect architecture, not tuning. Re-tune it when the benchmark
   hardware changes. PySpark deliberately keeps its own smaller `MAX_DATA_POINTS_PER_SPARK_PARTITION`.
+- **Shared test data, IO is part of the test**: every engine, C# and Rust included, must read the same Parquet
+  files (and answer files) that `admin/src/generate_data_files.py` writes under
+  `SPARK_PERF_TESTING_DATA_LOCATION`. Never generate or compute test data inside a runner or strategy, and never
+  substitute a private copy or format. How efficiently an engine reads those files is part of what the benchmark
+  measures, so the Parquet read is inside the timer in every runner. Keep the C# and Rust harness as close to the
+  Python one as possible (same shuffle default, no pause between steps; only PySpark has mitigations for its own
+  problems). See `METHODOLOGY.md`.
 - **Spell checking**: `cspell.json` files exist at the root and per sub-project.
   Add genuinely new domain words rather than working around a warning.
 
@@ -269,10 +284,6 @@ This repo is mid-way through a cleanup pass; `instructions/Sprucing2026.md` is t
 checklist. When touching these areas, expect breakage rather than assuming the
 current state is intentional:
 
-- Directories were recently renamed from `CamelCase` to `snake_case`. Tooling and
-  config have been updated, but `README.md` and `CONTRIBUTING.md` still refer to
-  the old names and to a single-`uv sync` setup that no longer matches the
-  per-project layout.
 - Only `common_python`, `py_spark`, and `simple_queued_pipelines` currently
   contain `*_test.py` files. The other projects are in the sweep but collect
   nothing, which `scripts/run_all.py --pytest` tolerates by accepting pytest exit

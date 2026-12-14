@@ -203,16 +203,20 @@ public record PersistedRunResultBase<TSolutionInterface>(
 ) : RunResultBase(NumSourceRows, ElapsedTime, NumOutputRows, FinishedAt);
 
 
+/// <param name="NumRuns">Runs per strategy and size; with TopUp, the number of timings each should end up with in the run log, not the number of new runs.</param>
 public record RunnerArgumentsBase(
     int NumRuns,
+    bool TopUp,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,
     string[] StrategyNames
 );
 
+/// <param name="NumRuns">Runs per strategy and size; with TopUp, the number of timings each should end up with in the run log, not the number of new runs.</param>
 public record GenericArgumentsBase(
     int NumRuns,
+    bool TopUp,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,

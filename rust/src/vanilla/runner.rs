@@ -15,12 +15,20 @@ use serde_json::{Map, Value, json};
 
 use super::{CHALLENGE, ENGINE, INTERFACE, LANGUAGE, VanillaStrategy, registry};
 use crate::common::{
-    DATA_SIZES, DataPoints, DataSize, ELAPSED_TIME_COLUMN_NAME, REGRESSOR_COLUMN_NAME, TESTING_YEAR,
-    VanillaGroupResult, load_source_data, load_vanilla_answer, result_file_path, testing_environment,
+    DATA_SIZES, DataSize, ELAPSED_TIME_COLUMN_NAME, REGRESSOR_COLUMN_NAME, TESTING_YEAR, VanillaGroupResult,
+    load_source_data, load_vanilla_answer, result_file_path, testing_environment,
 };
 
+#[derive(Clone, Copy)]
+pub enum RunCount {
+    /// Every strategy and size this many more times.
+    Exactly(usize),
+    /// Only what is missing so that every strategy and size ends up with at least this many logged timings.
+    AtLeast(usize),
+}
+
 pub struct Arguments {
-    pub num_runs: usize,
+    pub run_count: RunCount,
     pub random_seed: Option<u64>,
     pub shuffle: bool,
     pub sizes: Vec<String>,
@@ -30,6 +38,61 @@ pub struct Arguments {
 
 fn run_log_file_name() -> String {
     format!("{CHALLENGE}_{LANGUAGE}_{ENGINE}_runs.csv")
+}
+
+type LoggedRuns = HashMap<(String, usize), usize>;
+
+/// Timings already in a run log, per (strategy_name, num_source_rows).
+/// Header lines start with a blank and name the columns of the rows that follow; result lines never start with one.
+fn count_logged_runs(log: &str) -> LoggedRuns {
+    let mut counts = LoggedRuns::new();
+    let mut columns: Vec<&str> = Vec::new();
+    for line in log.lines() {
+        if line.starts_with(' ') {
+            columns = line.trim().split(',').collect();
+            continue;
+        }
+        if columns.is_empty() || !line.contains(',') || line.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<&str> = line.split(',').collect();
+        let field = |column: &str| {
+            let index = columns.iter().position(|c| *c == column)?;
+            fields.get(index).copied()
+        };
+        let (Some(name), Some(rows)) = (field("strategy_name"), field("num_source_rows")) else {
+            continue;
+        };
+        let Ok(rows) = rows.trim().parse::<usize>() else {
+            continue;
+        };
+        *counts.entry((name.trim().to_string(), rows)).or_insert(0) += 1;
+    }
+    counts
+}
+
+fn runs_to_add(run_count: RunCount, logged: &LoggedRuns, strategy_name: &str, num_source_rows: usize) -> usize {
+    match run_count {
+        RunCount::Exactly(runs) => runs,
+        RunCount::AtLeast(target) => {
+            let have = logged
+                .get(&(strategy_name.to_string(), num_source_rows))
+                .copied()
+                .unwrap_or(0);
+            target.saturating_sub(have)
+        }
+    }
+}
+
+fn read_logged_runs(run_count: RunCount) -> Result<LoggedRuns> {
+    if !matches!(run_count, RunCount::AtLeast(_)) {
+        return Ok(LoggedRuns::new());
+    }
+    match fs::read_to_string(result_file_path(&run_log_file_name())?) {
+        Ok(text) => Ok(count_logged_runs(&text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(LoggedRuns::new()),
+        Err(error) => Err(error.into()),
+    }
 }
 
 fn registration_file_path() -> std::path::PathBuf {
@@ -222,10 +285,12 @@ pub fn main(args: Arguments) -> Result<()> {
         }
     }
 
+    let logged = read_logged_runs(args.run_count)?;
     let mut itinerary: Vec<(&str, &str)> = Vec::new();
     for name in &strategy_names {
         for code in &size_codes {
-            for _ in 0..args.num_runs {
+            let runs = runs_to_add(args.run_count, &logged, name, by_code[code.as_str()].num_source_rows());
+            for _ in 0..runs {
                 itinerary.push((name, code));
             }
         }
@@ -243,12 +308,12 @@ pub fn main(args: Arguments) -> Result<()> {
         itinerary.shuffle(&mut StdRng::seed_from_u64(seed));
     }
 
-    let mut data_sets: HashMap<&str, (DataPoints, Vec<VanillaGroupResult>)> = HashMap::new();
-    for code in &size_codes {
-        if !data_sets.contains_key(code.as_str()) {
-            info!("Loading data for {code}");
-            let size = by_code[code.as_str()];
-            data_sets.insert(code, (load_source_data(size)?, load_vanilla_answer(size)?));
+    // Only the answers are preloaded; the source data is read from Parquet inside the timer.
+    let mut answers: HashMap<&str, Vec<VanillaGroupResult>> = HashMap::new();
+    for &(_, code) in &itinerary {
+        if !answers.contains_key(code) {
+            info!("Loading answer for {code}");
+            answers.insert(code, load_vanilla_answer(by_code[code])?);
         }
     }
 
@@ -256,13 +321,64 @@ pub fn main(args: Arguments) -> Result<()> {
     for (index, (name, code)) in itinerary.iter().enumerate() {
         info!("Working on {} of {}: {name} for {code}", index + 1, itinerary.len());
         let (strategy, size) = (by_name[name], by_code[code]);
-        let (data, expected) = &data_sets[code];
+        let expected = &answers[code];
         let started = Instant::now();
-        let results = (strategy.calculate)(data, args.parallelism);
+        let data = load_source_data(size)?;
+        let results = (strategy.calculate)(&data, args.parallelism);
         let elapsed = started.elapsed();
+        drop(data);
         let num_output_rows = results.len();
         verify_answer(strategy, size, expected, results)?;
         writer.write(strategy, size, elapsed, num_output_rows)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HEADER: &str =
+        " elapsed_time,engine,finished_at,interface,language,num_output_rows,num_source_rows,strategy_name,";
+
+    fn row(rows: usize) -> String {
+        format!("0.1,rust_native,2026-01-01T00:00:00,none,rust,9,{rows},vanilla_rust_welford,")
+    }
+
+    #[test]
+    fn count_logged_runs_groups_rows_across_header_segments() {
+        let log = format!(
+            "{HEADER}\n{}\n{}\n# a comment, ignored\n{HEADER}\n{}\n",
+            row(900),
+            row(900),
+            row(9000)
+        );
+        let counts = count_logged_runs(&log);
+        assert_eq!(counts.len(), 2);
+        assert_eq!(counts[&("vanilla_rust_welford".to_string(), 900)], 2);
+        assert_eq!(counts[&("vanilla_rust_welford".to_string(), 9000)], 1);
+    }
+
+    #[test]
+    fn runs_to_add_tops_up_to_the_target() {
+        let log = format!("{HEADER}\n{}\n", row(900));
+        let mut logged = count_logged_runs(&log);
+        assert_eq!(
+            runs_to_add(RunCount::AtLeast(3), &logged, "vanilla_rust_welford", 900),
+            2
+        );
+        assert_eq!(
+            runs_to_add(RunCount::AtLeast(3), &logged, "vanilla_rust_welford", 9000),
+            3
+        );
+        logged.insert(("vanilla_rust_welford".to_string(), 900), 5);
+        assert_eq!(
+            runs_to_add(RunCount::AtLeast(3), &logged, "vanilla_rust_welford", 900),
+            0
+        );
+        assert_eq!(
+            runs_to_add(RunCount::Exactly(2), &logged, "vanilla_rust_welford", 900),
+            2
+        );
+    }
 }

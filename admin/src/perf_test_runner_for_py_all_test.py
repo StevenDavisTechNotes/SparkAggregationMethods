@@ -1,4 +1,4 @@
-from src.perf_test_runner_for_py_all import find_errors
+from src.perf_test_runner_for_py_all import FoundError, find_errors, unexplained_exit
 
 FLAKY_STEP_FAILURE = [
     "26/11/25 22:36:43 ERROR tidy_session_pyspark: Error in s for 30k: An error occurred in collectAndServe.",
@@ -6,6 +6,19 @@ FLAKY_STEP_FAILURE = [
     "\tat org.apache.spark.api.python.BasePythonRunner.read(PythonRunner.scala:704)",
     "INFO:__main__:next",
 ]
+
+
+def test_nonzero_exit_without_a_python_error_record_is_reported():
+    found = unexplained_exit(101, ["Compiling x", "Error: Unknown strategy nope"], [])
+    assert found is not None
+    assert not found.flaky
+    assert "exited with 101" in found.text
+    assert "Error: Unknown strategy nope" in found.text
+
+
+def test_exit_is_not_unexplained_when_zero_or_when_an_error_explains_it():
+    assert unexplained_exit(0, ["x"], []) is None
+    assert unexplained_exit(1, ["x"], [FoundError(flaky=True, text="t")]) is None
 
 
 def test_spark_task_retry_records_are_not_errors():

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using System.CommandLine;
+using System.CommandLine.Invocation;
 using CSharpDataFrame.SharedBetweenChallenges.CommonTypes;
 using System.Text.RegularExpressions;
 using CSharpDataFrame.Challenges.Vanilla;
@@ -19,7 +20,7 @@ var serviceProvider =
     .AddSingleton<VanillaRunnerCSharpDF>()
     .BuildServiceProvider();
 
-void ActOnArguments()
+int ActOnArguments()
 {
     var argumentsAsString = string.Join(", ", args);
     logger.LogInformation("Arguments: {argumentsAsString}", argumentsAsString);
@@ -31,10 +32,13 @@ void ActOnArguments()
         getDefaultValue: () => ["vanilla"],
         "Challenges to run");
 
-    var numRunsOption = new Option<int>(
+    var numRunsOption = new Option<int?>(
         "--num-runs",
-        getDefaultValue: () => 1,
-        "Number of test runs to execute");
+        "Number of test runs to execute (default 1)");
+
+    var targetNumSamplesOption = new Option<int?>(
+        "--target-num-samples",
+        "Run only what is missing so that every strategy and size has at least this many timings in the run log");
 
     var randomSeedOption = new Option<int?>(
         "--random-seed",
@@ -42,7 +46,7 @@ void ActOnArguments()
 
     var shuffleOption = new Option<bool>(
         "--shuffle",
-        getDefaultValue: () => false,
+        getDefaultValue: () => true,
         "Whether to shuffle the test cases");
 
     var sizesOption = new Option<string[]>(
@@ -68,6 +72,7 @@ void ActOnArguments()
 
     rootCommand.AddOption(challengesOption);
     rootCommand.AddOption(numRunsOption);
+    rootCommand.AddOption(targetNumSamplesOption);
     rootCommand.AddOption(randomSeedOption);
     rootCommand.AddOption(shuffleOption);
     rootCommand.AddOption(sizesOption);
@@ -76,11 +81,22 @@ void ActOnArguments()
     rootCommand.AddOption(numExecutorsOption);
 
     rootCommand.SetHandler(
-        (challenges, numRuns, randomSeed, shuffle, sizes, strategies, defaultParallelism, numExecutors)
-        =>
+        context =>
         {
+            var challenges = context.ParseResult.GetValueForOption(challengesOption)!;
+            var numRuns = context.ParseResult.GetValueForOption(numRunsOption);
+            var targetNumSamples = context.ParseResult.GetValueForOption(targetNumSamplesOption);
+            var randomSeed = context.ParseResult.GetValueForOption(randomSeedOption);
+            var shuffle = context.ParseResult.GetValueForOption(shuffleOption);
+            var sizes = context.ParseResult.GetValueForOption(sizesOption)!;
+            var strategies = context.ParseResult.GetValueForOption(strategiesOption)!;
+            var defaultParallelism = context.ParseResult.GetValueForOption(defaultParallelismOption);
+            var numExecutors = context.ParseResult.GetValueForOption(numExecutorsOption);
+            if (numRuns.HasValue && targetNumSamples.HasValue)
+                throw new ArgumentException("--num-runs and --target-num-samples cannot be specified together");
             var generic_args = new GenericArgumentsBase(
-                NumRuns: numRuns,
+                NumRuns: targetNumSamples ?? numRuns ?? 1,
+                TopUp: targetNumSamples.HasValue,
                 RandomSeed: randomSeed,
                 Shuffle: shuffle,
                 Sizes: sizes,
@@ -125,9 +141,7 @@ void ActOnArguments()
                         throw new ArgumentException($"Unknown challenge {challenge}");
                 }
             }
-        },
-        challengesOption, numRunsOption, randomSeedOption, shuffleOption, sizesOption, strategiesOption, defaultParallelismOption, numExecutorsOption
-    );
+        });
     string[] arguments_to_use;
     if (DEBUG_ARGUMENTS != null)
     {
@@ -139,10 +153,11 @@ void ActOnArguments()
     {
         arguments_to_use = args;
     }
-    rootCommand.Invoke(arguments_to_use);
+    return rootCommand.Invoke(arguments_to_use);
 }
-ActOnArguments();
-
-logger.LogInformation("Done");
-// Return a success code.
-return 0;
+var exitCode = ActOnArguments();
+if (exitCode == 0)
+{
+    logger.LogInformation("Done");
+}
+return exitCode;

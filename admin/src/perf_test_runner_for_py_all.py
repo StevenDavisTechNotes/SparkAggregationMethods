@@ -3,14 +3,17 @@
 #
 # Advances the whole result set by one sample per (strategy, data size):
 # 1. summarize results/<year>/*.csv and find the smallest and largest number_of_runs,
-# 2. run every engine's perf_test_runner_for_*.py with --target-num-samples <smallest + 1>, each one's full output
-#    going to a temporary file in $env:TEMP,
-# 3. scan that output for errors. Known PySpark-on-Windows flakiness is tolerated; any other error is printed and
+# 2. run every engine's runner with --target-num-samples <smallest + 1>, each one's full output going to a temporary
+#    file in $env:TEMP. The engines are the four Python ones (py_ft, py_st, Dask, PySpark) plus Rust and C#.
+#    Scala is excluded because it has no runner in this harness,
+# 3. scan that output for errors. Known PySpark-on-Windows flakiness is tolerated; any other error, and any
+#    non-zero exit that logged no recognizable error (cargo's "Error: ...", a .NET exception), is printed and
 #    stops the run (exit code 1),
 # 4. summarize again.
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,17 +35,40 @@ MAX_ERROR_BLOCK_LINES = 60
 
 @dataclass(frozen=True)
 class EngineRunner:
-    folder: str
-    module: str
+    name: str  # for log messages
+    folder: str  # working directory under the repo root; results/ is written below it
+    command: tuple[str, ...]  # starts the runner; "--target-num-samples N" is appended
+    fallback_dirs: tuple[Path, ...] = ()  # where to look for command[0] when it is not on PATH
     is_pyspark: bool = False
+
+
+def python_engine_runner(folder: str, module: str, *, is_pyspark: bool = False) -> EngineRunner:
+    return EngineRunner(
+        name=module,
+        folder=folder,
+        command=("uv", "run", "python", "-O", "-m", module),
+        is_pyspark=is_pyspark,
+    )
 
 
 # cheapest first, so that a real problem surfaces before the hours of PySpark work
 ENGINE_RUNNERS = (
-    EngineRunner(folder="python_free_threaded", module="src.perf_test_runner_for_py_ft"),
-    EngineRunner(folder="python_single_threaded", module="src.perf_test_runner_for_py_st"),
-    EngineRunner(folder="python_dask", module="src.perf_test_runner_for_dask"),
-    EngineRunner(folder="py_spark", module="src.perf_test_runner_for_pyspark", is_pyspark=True),
+    python_engine_runner("python_free_threaded", "src.perf_test_runner_for_py_ft"),
+    python_engine_runner("python_single_threaded", "src.perf_test_runner_for_py_st"),
+    EngineRunner(
+        name="rust",
+        folder="rust",
+        command=("cargo", "run", "--release", "--"),
+        fallback_dirs=(Path.home() / ".cargo" / "bin",),
+    ),
+    EngineRunner(
+        name="CSharp",
+        folder="CSharp",
+        command=("dotnet", "run", "-c", "Release", "--project", "CSharpDataFrame", "--"),
+        fallback_dirs=(Path.home() / ".dotnet", Path(os.environ.get("ProgramFiles", "")) / "dotnet"),
+    ),
+    python_engine_runner("python_dask", "src.perf_test_runner_for_dask"),
+    python_engine_runner("py_spark", "src.perf_test_runner_for_pyspark", is_pyspark=True),
 )
 
 # A line that starts a log record, and so ends the continuation lines of the previous error.
@@ -128,22 +154,55 @@ def summarize_run_count_range() -> tuple[int, int]:
     return (min(counts), max(counts)) if counts else (0, 0)
 
 
-def run_engine(runner: EngineRunner, target_num_samples: int) -> Path:
+def find_tool(name: str, fallback_dirs: tuple[Path, ...]) -> str:
+    """Find an executable on PATH, or in the toolchain's default install folder.
+
+    Same as _tool in scripts/run_native.py; admin is a separate uv project and cannot import scripts/.
+    """
+    found = shutil.which(name)
+    if found is None:
+        found = shutil.which(name, path=os.pathsep.join(str(d) for d in fallback_dirs))
+    if found is None:
+        raise FileNotFoundError(f"{name} not found; see README.md for installing the toolchain")
+    return found
+
+
+UNEXPLAINED_EXIT_TAIL_LINES = 20
+
+
+def unexplained_exit(return_code: int, lines: list[str], errors: list[FoundError]) -> FoundError | None:
+    """A non-zero exit that find_errors did not explain, as with cargo's ``Error: ...`` or a .NET exception, which
+    have no Python-style error record. An exit explained only by known-flaky errors stays tolerated."""
+    if return_code == 0 or errors:
+        return None
+    tail = "\n".join(lines[-UNEXPLAINED_EXIT_TAIL_LINES:])
+    return FoundError(
+        flaky=False,
+        text=f"exited with {return_code} and logged no recognizable error; last lines:\n{tail}",
+    )
+
+
+def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int]:
+    """Run one engine's runner, sending its output to a temporary file. Returns that file and the exit code."""
     output_dir = os.environ.get("TEMP", tempfile.gettempdir())
     with tempfile.NamedTemporaryFile(
             mode="w", prefix=f"{runner.folder}_", suffix=".log", dir=output_dir, delete=False,
     ) as output_file:
         output_path = Path(output_file.name)
-        logger.info(f"Running {runner.module} --target-num-samples {target_num_samples}; output in {output_path}")
+        logger.info(f"Running {runner.name} --target-num-samples {target_num_samples}; output in {output_path}")
         return_code = subprocess.run(
-            ["uv", "run", "python", "-O", "-m", runner.module, "--target-num-samples", str(target_num_samples)],
+            [
+                find_tool(runner.command[0], runner.fallback_dirs),
+                *runner.command[1:],
+                "--target-num-samples", str(target_num_samples),
+            ],
             cwd=REPO_ROOT / runner.folder,
             stdout=output_file,
             stderr=subprocess.STDOUT,
             check=False,
         ).returncode
-    logger.info(f"{runner.module} exited with {return_code}")
-    return output_path
+    logger.info(f"{runner.name} exited with {return_code}")
+    return output_path, return_code
 
 
 def main() -> None:
@@ -156,19 +215,19 @@ def main() -> None:
         f"number_of_runs ranges from {smallest_num_runs} to {largest_num_runs}; "
         f"targeting {target_num_samples} samples")
     for runner in ENGINE_RUNNERS:
-        output_path = run_engine(runner, target_num_samples)
-        errors = find_errors(
-            lines=output_path.read_text(errors="replace").splitlines(),
-            is_pyspark=runner.is_pyspark,
-        )
+        output_path, return_code = run_engine(runner, target_num_samples)
+        lines = output_path.read_text(errors="replace").splitlines()
+        errors = find_errors(lines=lines, is_pyspark=runner.is_pyspark)
+        if (unexplained := unexplained_exit(return_code, lines, errors)) is not None:
+            errors.append(unexplained)
         real_errors = [x for x in errors if not x.flaky]
         if real_errors:
-            print(f"Error running {runner.module} (full output in {output_path}):")
+            print(f"Error running {runner.name} (full output in {output_path}):")
             for error in real_errors:
                 print(error.text)
             sys.exit(1)
         if errors:
-            logger.warning(f"{runner.module}: ignored {len(errors)} known flakiness errors")
+            logger.warning(f"{runner.name}: ignored {len(errors)} known flakiness errors")
         output_path.unlink()  # kept only when a real error needs investigating
     analyze_run_results()
     smallest_num_runs, largest_num_runs = summarize_run_count_range()

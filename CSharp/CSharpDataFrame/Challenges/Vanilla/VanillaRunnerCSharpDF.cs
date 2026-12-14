@@ -10,17 +10,19 @@ using Microsoft.Extensions.Logging;
 
 public record VanillaRunnerArguments(
     int NumRuns,
+    bool TopUp,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,
     string[] StrategyNames,
     SixTestExecutionParameters ExecParams
-) : RunnerArgumentsBase(NumRuns, RandomSeed, Shuffle, Sizes, StrategyNames)
+) : RunnerArgumentsBase(NumRuns, TopUp, RandomSeed, Shuffle, Sizes, StrategyNames)
 {
     public static VanillaRunnerArguments FromCommandLineArguments(GenericArgumentsBase commandLineArguments)
     {
         return new VanillaRunnerArguments(
             NumRuns: commandLineArguments.NumRuns,
+            TopUp: commandLineArguments.TopUp,
             RandomSeed: commandLineArguments.RandomSeed,
             Shuffle: commandLineArguments.Shuffle,
             Sizes: commandLineArguments.Sizes,
@@ -86,22 +88,32 @@ public class VanillaRunnerCSharpDF
         foreach (var code in sizeCodes.Where(c => !sizes.ContainsKey(c)))
             throw new ArgumentException($"Unknown size {code}; choices are {string.Join(", ", sizes.Keys)}");
 
-        var itinerary = RunnerBase.AssembleItinerary(args with { StrategyNames = strategyNames, Sizes = sizeCodes });
+        var loggedRuns = new Dictionary<CalcEngine, Dictionary<(string StrategyName, int NumSourceRows), int>>();
+        if (args.TopUp)
+        {
+            foreach (var engine in _registry.Select(m => m.Engine).Distinct())
+                loggedRuns[engine] = RunnerBase.CountLoggedRuns(
+                    PerfTestCommonConstants.ConstructResultFilePath(RunLogFileName(engine)));
+        }
+        int NumRunsFor(string strategyName, string sizeCode) => !args.TopUp
+            ? args.NumRuns
+            : Math.Max(0, args.NumRuns - loggedRuns[methods[strategyName].Engine]
+                .GetValueOrDefault((strategyName, sizes[sizeCode].NumSourceRows)));
+        var itinerary = RunnerBase.AssembleItinerary(args with { StrategyNames = strategyNames, Sizes = sizeCodes }, NumRunsFor);
         if (itinerary.Length == 0)
         {
             _logger.LogInformation("No runs to execute.");
             return;
         }
 
-        var dataSets = sizeCodes.Distinct().ToDictionary(
+        var dataSets = itinerary.Select(x => x.sizeCode).Distinct().ToDictionary(
             code => code,
             code =>
             {
                 var description = sizes[code];
-                _logger.LogInformation("Loading data for {sizeCode}", code);
+                _logger.LogInformation("Loading answer for {sizeCode}", code);
                 return (
                     Description: description,
-                    Data: SixTestDataLoader.LoadSourceData(description),
                     Answer: SixTestDataLoader.LoadVanillaAnswer(description));
             });
 
@@ -112,11 +124,11 @@ public class VanillaRunnerCSharpDF
             {
                 var (strategyName, sizeCode) = itinerary[index];
                 var method = methods[strategyName];
-                var (description, data, answer) = dataSets[sizeCode];
+                var (description, answer) = dataSets[sizeCode];
                 _logger.LogInformation("Working on {n} of {total}: {strategy} for {size}",
                     index + 1, itinerary.Length, strategyName, sizeCode);
 
-                var runResult = RunOneStep(method, args.ExecParams, description, data, answer);
+                var runResult = RunOneStep(method, args.ExecParams, description, answer);
                 if (!description.DebuggingOnly)
                 {
                     if (!writers.TryGetValue(method.Engine, out var writer))
@@ -127,8 +139,6 @@ public class VanillaRunnerCSharpDF
                     }
                     writer.WriteRunResult(method, runResult);
                 }
-                GC.Collect();
-                Thread.Sleep(100);
             }
         }
         finally
@@ -141,10 +151,11 @@ public class VanillaRunnerCSharpDF
         VanillaChallengeMethod method,
         SixTestExecutionParameters execParams,
         VanillaDataSetDescription description,
-        DataPoint[] data,
         VanillaGroupResult[] correctAnswer)
     {
+        // The Parquet read is inside the timer, as in the Python runners.
         var stopwatch = Stopwatch.StartNew();
+        var data = SixTestDataLoader.LoadSourceData(description);
         var results = method.Calculate(data, execParams);
         stopwatch.Stop();
 

@@ -95,12 +95,43 @@ public abstract class RunResultFileWriterBase<TSolutionInterface> : IDisposable
 
 public class RunnerBase
 {
-    public static (string strategyName, string sizeCode)[] AssembleItinerary(RunnerArgumentsBase args)
+    /// <summary>Timings already in a run log, per (strategy name, num_source_rows). Header lines start with a blank; result lines never do.</summary>
+    public static Dictionary<(string StrategyName, int NumSourceRows), int> CountLoggedRuns(string logFilePath)
+    {
+        var counts = new Dictionary<(string StrategyName, int NumSourceRows), int>();
+        if (!File.Exists(logFilePath))
+            return counts;
+        var columns = Array.Empty<string>();
+        foreach (var line in File.ReadLines(logFilePath))
+        {
+            if (line.StartsWith(' '))
+            {
+                columns = line.Trim().Split(',');
+                continue;
+            }
+            if (columns.Length == 0 || !line.Contains(',') || line.StartsWith('#'))
+                continue;
+            var fields = line.Split(',');
+            var nameIndex = Array.IndexOf(columns, "strategy_name");
+            var rowsIndex = Array.IndexOf(columns, "num_source_rows");
+            if (nameIndex < 0 || rowsIndex < 0 || nameIndex >= fields.Length || rowsIndex >= fields.Length)
+                continue;
+            if (!int.TryParse(fields[rowsIndex].Trim(), out var numSourceRows))
+                continue;
+            var key = (fields[nameIndex].Trim(), numSourceRows);
+            counts[key] = counts.GetValueOrDefault(key) + 1;
+        }
+        return counts;
+    }
+
+    public static (string strategyName, string sizeCode)[] AssembleItinerary(
+        RunnerArgumentsBase args,
+        Func<string, string, int> numRunsFor)
     {
         var itinerary = (
             from strategyName in args.StrategyNames
             from sizeCode in args.Sizes
-            from run in Enumerable.Range(0, args.NumRuns)
+            from run in Enumerable.Range(0, numRunsFor(strategyName, sizeCode))
             select (strategyName, sizeCode)).ToArray();
         var random = args.RandomSeed.HasValue ? new Random(args.RandomSeed.Value) : new Random();
         if (args.Shuffle)

@@ -189,7 +189,7 @@ def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int
             mode="w", prefix=f"{runner.folder}_", suffix=".log", dir=output_dir, delete=False,
     ) as output_file:
         output_path = Path(output_file.name)
-        logger.info(f"Running {runner.name} --target-num-samples {target_num_samples}; output in {output_path}")
+        logger.debug(f"Running {runner.name} --target-num-samples {target_num_samples}; output in {output_path}")
         return_code = subprocess.run(
             [
                 find_tool(runner.command[0], runner.fallback_dirs),
@@ -201,17 +201,18 @@ def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int
             stderr=subprocess.STDOUT,
             check=False,
         ).returncode
-    logger.info(f"{runner.name} exited with {return_code}")
+    if return_code != 0:
+        logger.warning(f"{runner.name} exited with {return_code}")
     return output_path, return_code
 
 
 def main() -> None:
-    logger.info(f"Running {__file__}")
+    logger.debug(f"Running {__file__}")
     os.chdir(ADMIN_ROOT)  # summarize_test_results addresses ../results relative to admin
     analyze_run_results()
     smallest_num_runs, largest_num_runs = summarize_run_count_range()
     target_num_samples = smallest_num_runs + 1
-    logger.info(
+    logger.debug(
         f"number_of_runs ranges from {smallest_num_runs} to {largest_num_runs}; "
         f"targeting {target_num_samples} samples")
     for runner in ENGINE_RUNNERS:
@@ -231,12 +232,14 @@ def main() -> None:
         output_path.unlink()  # kept only when a real error needs investigating
     analyze_run_results()
     smallest_num_runs, largest_num_runs = summarize_run_count_range()
-    logger.info(f"number_of_runs now ranges from {smallest_num_runs} to {largest_num_runs}")
-    logger.info("Done!")
+    logger.debug(f"number_of_runs now ranges from {smallest_num_runs} to {largest_num_runs}")
+    logger.debug("Done!")
 
 
 if __name__ == "__main__":
     setup_logging()
+    if "--verbose" in sys.argv[1:]:
+        logging.getLogger().setLevel(logging.DEBUG)
     try:
         main()
     except KeyboardInterrupt:

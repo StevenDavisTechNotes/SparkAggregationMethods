@@ -102,6 +102,12 @@ cd python_dask; uv run python -m src.perf_test_runner_for_dask --quick
 # Runs each with --target-num-samples <smallest number_of_runs + 1>; the PySpark part takes hours
 cd admin; uv run python -O -m src.perf_test_runner_for_py_all
 
+# This is THE command for accumulating benchmark results. It is silent on success: it prints only negative
+# information (an "Error running <engine>" report, a non-zero engine exit, a traceback, a flakiness warning),
+# and exits 1 on a real error. Add --verbose to see progress. An engine's full output is kept in a temp
+# file only when it failed. Never run another benchmark, smoke test or diagnostic while it runs: that
+# taints the timings.
+
 # C# and Rust spell the runner flags --num-runs, --sizes, --strategies, and both accept --target-num-samples
 # (top up to N timings per cell; exclusive with --num-runs)
 
@@ -143,6 +149,18 @@ Runners take a consistent CLI: `--runs`, `--size`, `--strategy`,
 (`--have-gpu` on Dask, `--cloud-mode` on the PySpark dedupe runner).
 
 Run benchmarks with `-O` so assertions do not distort timings.
+
+**Running the main accumulation unattended** (an AI session): start it as a plain background job with no
+deadline and no output filter, then block on it once; do not poll and do not use a supervised service with
+`notify`, which wakes the session on every match.
+
+```bash
+cd admin && uv run python -O -m src.perf_test_runner_for_py_all; echo "exit code $?"
+```
+
+Because a clean run prints nothing, the job's result is empty apart from `exit code 0`; any other output
+is a problem to fix. Foreground calls are capped at 3600 s, so it must be a background job (bash tool:
+`timeout: 0`). Afterwards, check that every registered non-Scala strategy gained timings, then repeat.
 
 ## Architecture
 

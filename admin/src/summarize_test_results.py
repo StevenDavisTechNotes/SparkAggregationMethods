@@ -230,7 +230,7 @@ def analyze_run_results():
         for language in challenge_result_log_registrations:
             for engine in challenge_result_log_registrations[language]:
                 if challenge not in challenge_result_log_registrations[language][engine]:
-                    logger.warning(f"Did not find {challenge.value} in {language.value} {engine.value} registration")
+                    logger.debug(f"Did not find {challenge.value} in {language.value} {engine.value} registration")
                     continue
                 registration = challenge_result_log_registrations[language][engine][challenge]
                 for environment in registration.result_file_path:
@@ -245,7 +245,7 @@ def analyze_run_results():
                     summary_status.extend(environment_summaries)
                     engine_runs = [x.number_of_runs for x in environment_summaries]
                     if engine_runs:
-                        logger.info(
+                        logger.debug(
                             f"{challenge.value} on {engine.value} in {environment}: "
                             f"number_of_runs smallest={min(engine_runs)}, largest={max(engine_runs)}")
         print_summary(
@@ -264,16 +264,16 @@ def print_summary(
     )
     os.unlink(file_report_file_path) if os.path.exists(file_report_file_path) else None
     if len(summary_status) > 0:
-        logger.info(f"Summarizing challenge: {challenge}")
+        logger.debug(f"Summarizing challenge: {challenge}")
         df = pd.DataFrame(summary_status)
         df = df.sort_values(by=["challenge", "language", "interface", "strategy_name", "environment"])
         df.to_csv(file_report_file_path, index=False)
 
 
 def main():
-    logger.info(f"Running {__file__}")
+    logger.debug(f"Running {__file__}")
     analyze_run_results()
-    logger.info("Done!")
+    logger.debug("Done!")
 
 
 if __name__ == "__main__":

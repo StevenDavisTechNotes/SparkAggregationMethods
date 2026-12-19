@@ -40,6 +40,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.WHOLE_FILE,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000,
+        infeasible_reason="Single thread mapPartitions is limited to 1 segment",
         delegate=sectional_pyspark_rdd_mappart_single_threaded
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -51,6 +53,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.WHOLE_FILE,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Times out",
         delegate=sectional_pyspark_rdd_mappart_odd_even
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -62,6 +66,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.THREE_ROWS,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=100000,
+        infeasible_reason="Unreliable in local mode",
         delegate=sectional_pyspark_rdd_mappart_partials
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -73,6 +79,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.FINAL_SUMMARIES,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Unreliable",
         delegate=sectional_pyspark_rdd_reduce_asymm_part
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -84,6 +92,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.WHOLE_SECTION,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Too many partitions: one Python worker (and port) per task exhausts Windows ports",
         delegate=sectional_pyspark_rdd_prep_mappart
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -95,6 +105,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         scale=SolutionScale.WHOLE_SECTION,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Too many partitions: one Python worker (and port) per task exhausts Windows ports",
         delegate=sectional_pyspark_df_prep_txt
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -106,6 +118,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         scale=SolutionScale.WHOLE_SECTION,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Too many partitions: one Python worker (and port) per task exhausts Windows ports",
         delegate=sectional_pyspark_df_prep_grp_csv
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -117,6 +131,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         scale=SolutionScale.WHOLE_SECTION,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=100000,
+        infeasible_reason="Requires that all records for a student must fit in memory simultaneously.",
         delegate=sectional_pyspark_df_join_grp
     ),
     SectionalChallengeMethodPysparkRegistration(
@@ -128,6 +144,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYSPARK: list[SectionalChallengeMethodPysparkRegistr
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         scale=SolutionScale.WHOLE_SECTION,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=10000000,
+        infeasible_reason="Times out",
         delegate=sectional_pyspark_rdd_join_mappart
     ),
 ]

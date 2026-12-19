@@ -15,7 +15,7 @@ from spark_agg_methods_common_python.challenge_strategy_registry import (
     read_challenge_strategy_registration_consolidated,
 )
 from spark_agg_methods_common_python.perf_test_common import (
-    ENGINE_FOLDER_MAP, TESTING_YEAR, CalcEngine, Challenge, SolutionLanguage,
+    ENGINE_FOLDER_MAP, TESTING_YEAR, CalcEngine, Challenge, SolutionLanguage, is_declared_infeasible,
 )
 from spark_agg_methods_common_python.utils.pandas_helpers import make_empty_pd_dataframe_from_schema
 from spark_agg_methods_common_python.utils.platform import setup_logging
@@ -209,6 +209,11 @@ def summarize_environment_results(
                 f"language {language}, engine {engine}, challenge {challenge}")
             continue
         strategy = strategies_by_name[strategy_name]
+        if is_declared_infeasible(
+                infeasible_beyond_regressor_value=strategy.infeasible_beyond_regressor_value,
+                regressor_value=int(regressor_value)):
+            logger.debug(f"Skipping {strategy_name} at declared-infeasible {regressor_column_name}={regressor_value}")
+            continue
         summaries.append(analyze_elapsed_time_samples(
             challenge=Challenge(strategy.challenge),
             strategy_name=strategy_name,

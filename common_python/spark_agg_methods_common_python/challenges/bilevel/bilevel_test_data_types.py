@@ -34,8 +34,10 @@ class BilevelDataSetDescription(SixTestDataSetDescription):
 
 
 DATA_SIZE_LIST_BILEVEL_MAXIMAL = [
+    # Debug-only
     BilevelDataSetDescription(
         size_code="3_3_10", num_grp_1=3, num_grp_2=3, points_per_index=10**1),
+    # 900k Rows
     BilevelDataSetDescription(
         size_code="3_3_100k", num_grp_1=3, num_grp_2=3, points_per_index=10**5),
     BilevelDataSetDescription(
@@ -49,6 +51,5 @@ DATA_SIZE_LIST_BILEVEL_MINIMAL = [
     x for x in DATA_SIZE_LIST_BILEVEL_MAXIMAL
     if (
         x.points_per_index <= 100
-        or x.size_code == "3_30_10k"
     )
 ]

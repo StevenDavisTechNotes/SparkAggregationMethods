@@ -26,6 +26,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMBA,
         requires_gpu=True,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_py_st_pd_grp_numba,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -37,6 +39,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_py_st_pd_grp_numpy,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -48,6 +52,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_py_st_pl_grp_single,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -59,6 +65,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_st_pl_grp_scan,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -70,6 +78,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_st_pl_grp_stripe,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -81,6 +91,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_py_st_pd_grp_agg,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -92,6 +104,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.NUMPY,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_py_st_np_grp_reduceat,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -103,6 +117,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.NUMBA,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_st_nb_grp_kernel,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -114,6 +130,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.PYARROW,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_st_pa_grp_batches,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -125,6 +143,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPythonSing
         interface=SolutionInterfacePythonST.PROGRESSIVE,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_st_pd_prog_numpy,
     ),
 ]

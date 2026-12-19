@@ -26,6 +26,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_SQL,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_sql
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -37,6 +39,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_SQL,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_df_grp_builtin,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -48,6 +52,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_df_grp_pandas,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -59,6 +65,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_df_grp_numpy,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -70,6 +78,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=True,
         numerical_tolerance=NumericalToleranceExpectations.NUMBA,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_df_grp_numba,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -81,6 +91,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000,
+        infeasible_reason="Requires that all values per key fit into memory at once",
         delegate=vanilla_pyspark_rdd_grp_map,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -92,6 +104,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_rdd_reduce,
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -103,6 +117,8 @@ VANILLA_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPysparkRegi
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_pyspark_rdd_mappart,
     ),
 ]

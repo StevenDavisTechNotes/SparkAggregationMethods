@@ -10,6 +10,10 @@
 #    non-zero exit that logged no recognizable error (cargo's "Error: ...", a .NET exception), is printed and
 #    stops the run (exit code 1),
 # 4. summarize again.
+#
+# With --planning-only every engine runs with --planning-only too: each prints the steps its top-up would run
+# (<engine runner>: <strategy> <size code> lines, then <engine runner>: N planned steps), nothing is run or recorded,
+# and the final summarize is skipped.
 import logging
 import os
 import re
@@ -21,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd  # type: ignore[unresolved-import]
-from spark_agg_methods_common_python.perf_test_common import TESTING_ENVIRONMENT, TESTING_YEAR
+from spark_agg_methods_common_python.perf_test_common import PLANNED_STEP_PREFIX, TESTING_ENVIRONMENT, TESTING_YEAR
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from src.summarize_test_results import analyze_run_results
 
@@ -182,7 +186,7 @@ def unexplained_exit(return_code: int, lines: list[str], errors: list[FoundError
     )
 
 
-def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int]:
+def run_engine(runner: EngineRunner, target_num_samples: int, planning_only: bool) -> tuple[Path, int]:
     """Run one engine's runner, sending its output to a temporary file. Returns that file and the exit code."""
     output_dir = os.environ.get("TEMP", tempfile.gettempdir())
     with tempfile.NamedTemporaryFile(
@@ -195,6 +199,7 @@ def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int
                 find_tool(runner.command[0], runner.fallback_dirs),
                 *runner.command[1:],
                 "--target-num-samples", str(target_num_samples),
+                *(["--planning-only"] if planning_only else []),
             ],
             cwd=REPO_ROOT / runner.folder,
             stdout=output_file,
@@ -206,7 +211,7 @@ def run_engine(runner: EngineRunner, target_num_samples: int) -> tuple[Path, int
     return output_path, return_code
 
 
-def main() -> None:
+def main(planning_only: bool) -> None:
     logger.debug(f"Running {__file__}")
     os.chdir(ADMIN_ROOT)  # summarize_test_results addresses ../results relative to admin
     analyze_run_results()
@@ -216,7 +221,7 @@ def main() -> None:
         f"number_of_runs ranges from {smallest_num_runs} to {largest_num_runs}; "
         f"targeting {target_num_samples} samples")
     for runner in ENGINE_RUNNERS:
-        output_path, return_code = run_engine(runner, target_num_samples)
+        output_path, return_code = run_engine(runner, target_num_samples, planning_only)
         lines = output_path.read_text(errors="replace").splitlines()
         errors = find_errors(lines=lines, is_pyspark=runner.is_pyspark)
         if (unexplained := unexplained_exit(return_code, lines, errors)) is not None:
@@ -229,7 +234,14 @@ def main() -> None:
             sys.exit(1)
         if errors:
             logger.warning(f"{runner.name}: ignored {len(errors)} known flakiness errors")
+        if planning_only:
+            planned = [x.removeprefix(PLANNED_STEP_PREFIX).strip() for x in lines if x.startswith(PLANNED_STEP_PREFIX)]
+            for step in planned:
+                print(f"{runner.name}: {step}")
+            print(f"{runner.name}: {len(planned)} planned steps")
         output_path.unlink()  # kept only when a real error needs investigating
+    if planning_only:
+        return
     analyze_run_results()
     smallest_num_runs, largest_num_runs = summarize_run_count_range()
     logger.debug(f"number_of_runs now ranges from {smallest_num_runs} to {largest_num_runs}")
@@ -241,6 +253,6 @@ if __name__ == "__main__":
     if "--verbose" in sys.argv[1:]:
         logging.getLogger().setLevel(logging.DEBUG)
     try:
-        main()
+        main(planning_only="--planning-only" in sys.argv[1:])
     except KeyboardInterrupt:
         logger.warning("Interrupted!")

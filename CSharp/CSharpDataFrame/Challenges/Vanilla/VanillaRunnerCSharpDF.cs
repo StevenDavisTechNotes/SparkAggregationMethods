@@ -11,18 +11,20 @@ using Microsoft.Extensions.Logging;
 public record VanillaRunnerArguments(
     int NumRuns,
     bool TopUp,
+    bool PlanningOnly,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,
     string[] StrategyNames,
     SixTestExecutionParameters ExecParams
-) : RunnerArgumentsBase(NumRuns, TopUp, RandomSeed, Shuffle, Sizes, StrategyNames)
+) : RunnerArgumentsBase(NumRuns, TopUp, PlanningOnly, RandomSeed, Shuffle, Sizes, StrategyNames)
 {
     public static VanillaRunnerArguments FromCommandLineArguments(GenericArgumentsBase commandLineArguments)
     {
         return new VanillaRunnerArguments(
             NumRuns: commandLineArguments.NumRuns,
             TopUp: commandLineArguments.TopUp,
+            PlanningOnly: commandLineArguments.PlanningOnly,
             RandomSeed: commandLineArguments.RandomSeed,
             Shuffle: commandLineArguments.Shuffle,
             Sizes: commandLineArguments.Sizes,
@@ -103,6 +105,12 @@ public class VanillaRunnerCSharpDF
         if (itinerary.Length == 0)
         {
             _logger.LogInformation("No runs to execute.");
+            return;
+        }
+        if (args.PlanningOnly)
+        {
+            foreach (var (strategyName, sizeCode) in itinerary)
+                Console.WriteLine($"{PerfTestCommonConstants.PLANNED_STEP_PREFIX} {strategyName} {sizeCode}");
             return;
         }
 

@@ -40,6 +40,10 @@ int ActOnArguments()
         "--target-num-samples",
         "Run only what is missing so that every strategy and size has at least this many timings in the run log");
 
+    var planningOnlyOption = new Option<bool>(
+        "--planning-only",
+        "Print the planned (strategy, size) steps; run and record nothing");
+
     var randomSeedOption = new Option<int?>(
         "--random-seed",
         "Random seed for shuffling test cases");
@@ -73,6 +77,7 @@ int ActOnArguments()
     rootCommand.AddOption(challengesOption);
     rootCommand.AddOption(numRunsOption);
     rootCommand.AddOption(targetNumSamplesOption);
+    rootCommand.AddOption(planningOnlyOption);
     rootCommand.AddOption(randomSeedOption);
     rootCommand.AddOption(shuffleOption);
     rootCommand.AddOption(sizesOption);
@@ -86,6 +91,7 @@ int ActOnArguments()
             var challenges = context.ParseResult.GetValueForOption(challengesOption)!;
             var numRuns = context.ParseResult.GetValueForOption(numRunsOption);
             var targetNumSamples = context.ParseResult.GetValueForOption(targetNumSamplesOption);
+            var planningOnly = context.ParseResult.GetValueForOption(planningOnlyOption);
             var randomSeed = context.ParseResult.GetValueForOption(randomSeedOption);
             var shuffle = context.ParseResult.GetValueForOption(shuffleOption);
             var sizes = context.ParseResult.GetValueForOption(sizesOption)!;
@@ -97,6 +103,7 @@ int ActOnArguments()
             var generic_args = new GenericArgumentsBase(
                 NumRuns: targetNumSamples ?? numRuns ?? 1,
                 TopUp: targetNumSamples.HasValue,
+                PlanningOnly: planningOnly,
                 RandomSeed: randomSeed,
                 Shuffle: shuffle,
                 Sizes: sizes,

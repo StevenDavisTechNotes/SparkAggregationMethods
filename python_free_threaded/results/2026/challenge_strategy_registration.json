@@ -16,7 +16,9 @@
                         "interface": "queues",
                         "strategy_name": "vanilla_py_ft_queue_pd_prog_numpy",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -25,7 +27,9 @@
                         "interface": "queues",
                         "strategy_name": "vanilla_py_ft_queue_pd_prog_numpy_1_reader",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [

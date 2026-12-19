@@ -39,7 +39,9 @@ For every engine:
 - the pause between steps: only the PySpark runners call `gc.collect()` and sleep 0.1 s, a mitigation for PySpark's
   own problems so that they are not counted against its timings. No other engine, C# and Rust included, pauses.
 
-A strategy that reports a data size as infeasible gets no row for it.
+Strategies declare the data sizes they cannot run (`infeasible_beyond_regressor_value` in the strategy registration:
+every size whose regressor value is at or above it). The runners never schedule those cells, the summary omits them,
+and a strategy that returns "infeasible" for any other size stops the run, so an infeasible size never gets a row.
 
 ## Harness differences
 

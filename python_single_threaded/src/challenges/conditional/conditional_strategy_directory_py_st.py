@@ -41,6 +41,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_py_st_pd_grp_numpy,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -52,6 +54,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_py_st_pd_grp_pandas,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -63,6 +67,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_py_st_pl_grp_single,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -74,6 +80,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_py_st_pl_grp_scan,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -85,6 +93,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.POLARS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_py_st_pl_grp_stripe,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -96,6 +106,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.PANDAS,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_py_st_pd_grp_agg,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -107,6 +119,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.NUMPY,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_py_st_np_grp_reduceat,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -118,6 +132,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.NUMBA,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_py_st_nb_grp_kernel,
     ),
     ChallengeMethodPythonSingleThreadedRegistration(
@@ -129,6 +145,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[ChallengeMethodPython
         interface=SolutionInterfacePythonST.PYARROW,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_py_st_pa_grp_batches,
     ),
 ]

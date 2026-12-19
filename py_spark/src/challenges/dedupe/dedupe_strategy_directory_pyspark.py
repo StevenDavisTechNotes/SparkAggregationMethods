@@ -22,6 +22,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=102000,
+        infeasible_reason="Unknown reason",
         delegate=dedupe_pyspark_df_nested_pandas,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -32,6 +34,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=dedupe_pyspark_df_nested_python,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -42,6 +46,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=50200,
+        infeasible_reason="Unknown reason",
         delegate=dedupe_pyspark_df_nested_w_col,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -52,6 +58,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=50200,
+        infeasible_reason="Takes more than 25 minutes at 60k and above",
         delegate=dedupe_pyspark_df_window,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -62,6 +70,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=102000,
+        infeasible_reason="Unknown reason",
         delegate=dedupe_pyspark_rdd_grp,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -72,6 +82,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=dedupe_pyspark_rdd_map_part,
     ),
     DedupeChallengeMethodPythonPysparkRegistration(
@@ -82,6 +94,8 @@ DEDUPE_STRATEGY_REGISTRY_PYSPARK: list[DedupeChallengeMethodPythonPysparkRegistr
         engine=CalcEngine.PYSPARK,
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=dedupe_pyspark_rdd_reduce,
     ),
 ]

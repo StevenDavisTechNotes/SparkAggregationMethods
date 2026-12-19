@@ -27,7 +27,8 @@ from spark_agg_methods_common_python.challenges.dedupe.dedupe_test_data_types im
 )
 from spark_agg_methods_common_python.perf_test_common import (
     ELAPSED_TIME_COLUMN_NAME, TESTING_ENVIRONMENT, CalcEngine, Challenge, NumericalToleranceExpectations,
-    RunnerArgumentsBase, SolutionLanguage, assemble_itinerary, construct_result_file_path,
+    RunnerArgumentsBase, SolutionLanguage, assemble_itinerary, construct_result_file_path, declared_infeasible_cells,
+    print_planned_itinerary, raise_undeclared_infeasible,
 )
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from spark_agg_methods_common_python.utils.utils import int_divide_round_up
@@ -69,6 +70,7 @@ def parse_args() -> Arguments:
     parser.add_argument("--size-minimal", default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument("--size", choices=sizes_all, nargs="+")
     parser.add_argument("--shuffle", default=True, action=argparse.BooleanOptionalAction)
+    parser.add_argument("--planning-only", default=False, action="store_true")
     parser.add_argument("--strategy", choices=strategy_names, default=strategy_names, nargs="*")
     args = parser.parse_args()
 
@@ -95,6 +97,7 @@ def parse_args() -> Arguments:
         shuffle=args.shuffle,
         sizes=sizes,
         strategy_names=args.strategy,
+        planning_only=args.planning_only,
         exec_params=DedupeExecutionParametersPyspark(
             in_cloud_mode=in_cloud_mode,
             num_executors=num_executors,
@@ -175,10 +178,10 @@ class DedupePysparkRunResultFileWriter(DedupePythonRunResultFileWriter):
 
 def do_test_runs(
         args: Arguments,
+        itinerary: list[tuple[str, str]],
         spark_session: TidySparkSession,
 ) -> None:
     logger = spark_session.logger
-    itinerary = assemble_itinerary(args)
     num_itinerary_stops = len(itinerary)
     if num_itinerary_stops == 0:
         logger.info("No runs to execute.")
@@ -213,8 +216,12 @@ def do_test_runs(
                                 challenge_method_registration=challenge_method_registration,
                                 run_result=run_result,
                             )
-                    case ("infeasible", _):
-                        pass
+                    case ("infeasible", reason):
+                        raise_undeclared_infeasible(
+                            challenge_method_registration=challenge_method_registration,
+                            data_description=data_set.data_description,
+                            reason=reason,
+                        )
                     case other:
                         raise ValueError(f"Unexpected result type {type(other)}")
             except KeyboardInterrupt as ex:
@@ -330,6 +337,8 @@ def update_challenge_registration():
                     strategy_name=x.strategy_name,
                     numerical_tolerance=NumericalToleranceExpectations.NOT_APPLICABLE.value,
                     requires_gpu=x.requires_gpu,
+                    infeasible_beyond_regressor_value=x.infeasible_beyond_regressor_value,
+                    infeasible_reason=x.infeasible_reason,
                 )
                 for x in DEDUPE_STRATEGY_REGISTRY_PYSPARK
             ]
@@ -362,6 +371,16 @@ def main() -> None:
     logger.info(f"Running {__file__}")
     args = parse_args()
     update_challenge_registration()
+    itinerary = assemble_itinerary(
+        args,
+        declared_infeasible=declared_infeasible_cells(
+            strategy_registry=DEDUPE_STRATEGY_REGISTRY_PYSPARK,
+            data_sizes=DATA_SIZE_LIST_DEDUPE_MAXIMAL,
+        ),
+    )
+    if args.planning_only:
+        print_planned_itinerary(itinerary)
+        return
     if args.num_runs == 0:
         logger.info("--runs 0: registry updated, skipping Spark session")
         return
@@ -371,6 +390,7 @@ def main() -> None:
     ) as spark_session:
         do_test_runs(
             args=args,
+            itinerary=itinerary,
             spark_session=spark_session,
         )
     logger.info("Done!")

@@ -15,7 +15,9 @@
                         "interface": "sql",
                         "strategy_name": "vanilla_sc_spark_sql",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "scala",
@@ -24,7 +26,9 @@
                         "interface": "sql",
                         "strategy_name": "vanilla_sc_spark_fluent",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "scala",
@@ -33,7 +37,9 @@
                         "interface": "sql",
                         "strategy_name": "vanilla_sc_spark_udaf",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "scala",
@@ -42,7 +48,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_sc_spark_rdd_grpmap",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "scala",
@@ -51,7 +59,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_sc_spark_rdd_reduce",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "scala",
@@ -60,7 +70,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_sc_spark_rdd_mappart",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [

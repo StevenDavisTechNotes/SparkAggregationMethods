@@ -30,6 +30,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         interface=SolutionInterfaceDask.DASK_DATAFRAME,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=900000,
+        infeasible_reason="Pandas dataframe requires all data in memory per key",
         delegate=conditional_dask_ddf_grp_apply,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -41,6 +43,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         interface=SolutionInterfaceDask.DASK_DATAFRAME,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=900000,
+        infeasible_reason="Unknown reason",
         delegate=conditional_dask_ddf_grp_udaf,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -52,6 +56,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         interface=SolutionInterfaceDask.DASK_DELAYED,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_dask_delayed_pl_chunks,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -64,6 +70,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Each key's rows must fit in one worker's memory",
         delegate=conditional_dask_ddf_shuffle_local,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -76,6 +84,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_dask_futures_as_completed,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -88,6 +98,8 @@ CONDITIONAL_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] 
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_dask_actors_accumulate,
     ),
 ]

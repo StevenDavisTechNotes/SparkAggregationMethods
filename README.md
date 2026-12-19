@@ -169,9 +169,10 @@ dotnet build -c Release
 dotnet run -c Release --project CSharpDataFrame -- --num-runs 1
 dotnet run -c Release --project CSharpDataFrame -- --sizes 3_3_1 3_3_10 --strategies VanillaCSharpSingleThreadWelford --num-runs 1
 dotnet run -c Release --project CSharpDataFrame -- --target-num-samples 3
+dotnet run -c Release --project CSharpDataFrame -- --target-num-samples 3 --planning-only
 ```
 
-`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`.
+`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`. `--planning-only` prints one `Planned step: <strategy> <size code>` line per step it would run, and runs and records nothing.
 
 ### 6. Building Rust Environment (`cargo`)
 
@@ -185,9 +186,10 @@ cargo test --release
 cargo run --release -- --num-runs 1
 cargo run --release -- --sizes 3_3_1 3_3_10 --strategies vanilla_rust_welford --num-runs 1
 cargo run --release -- --target-num-samples 3
+cargo run --release -- --target-num-samples 3 --planning-only
 ```
 
-`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`.
+`--target-num-samples N` runs only the runs needed to reach N timings per strategy and size in the run log; it is mutually exclusive with `--num-runs`. `--planning-only` prints one `Planned step: <strategy> <size code>` line per step it would run, and runs and records nothing.
 
 Both the C# and Rust runners read the same Parquet and answer files that `admin/src/generate_data_files.py` creates under `SPARK_PERF_TESTING_DATA_LOCATION`, and write run logs in the same format as the Python runners, so `admin`'s summarizer reads every engine alike.
 
@@ -271,6 +273,13 @@ To advance every engine except Scala by one sample (the Python, Rust and C# runn
 ```bash
 cd admin
 uv run python -O -m src.perf_test_runner_for_py_all
+```
+
+To see what that would run without running or recording anything, add `--planning-only`: each engine prints one `<engine runner>: <strategy> <size code>` line per step its top-up would run, followed by `<engine runner>: N planned steps`. Strategies' declared-infeasible data sizes (`infeasible_beyond_regressor_value` in the strategy registration) are never scheduled.
+
+```bash
+cd admin
+uv run python -O -m src.perf_test_runner_for_py_all --planning-only
 ```
 
 ## 📊 Results

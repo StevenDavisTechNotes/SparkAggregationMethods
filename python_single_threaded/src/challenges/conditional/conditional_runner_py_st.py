@@ -23,7 +23,8 @@ from spark_agg_methods_common_python.challenges.six_field_test_data.six_test_dat
 )
 from spark_agg_methods_common_python.perf_test_common import (
     ELAPSED_TIME_COLUMN_NAME, TESTING_ENVIRONMENT, CalcEngine, Challenge, RunnerArgumentsBase, RunResultBase,
-    SolutionLanguage, assemble_itinerary, construct_result_file_path,
+    SolutionLanguage, assemble_itinerary, construct_result_file_path, declared_infeasible_cells,
+    print_planned_itinerary, raise_undeclared_infeasible,
 )
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from src.challenges.conditional.conditional_strategy_directory_py_st import (
@@ -63,6 +64,7 @@ def parse_args() -> Arguments:
     parser.add_argument("--size-minimal", default=False, action=argparse.BooleanOptionalAction)
     parser.add_argument("--size", choices=sizes_max, nargs="+")
     parser.add_argument("--shuffle", default=True, action=argparse.BooleanOptionalAction)
+    parser.add_argument("--planning-only", default=False, action="store_true")
     parser.add_argument("--strategy", choices=strategy_names, default=strategy_names, nargs="*")
     args = parser.parse_args()
 
@@ -78,6 +80,7 @@ def parse_args() -> Arguments:
         shuffle=args.shuffle,
         sizes=sizes,
         strategy_names=args.strategy,
+        planning_only=args.planning_only,
         exec_params=SixTestExecutionParameters(
             default_parallelism=1,
             num_executors=1,
@@ -115,8 +118,8 @@ class ConditionalPythonSTRunResultFileWriter(ConditionalPythonRunResultFileWrite
 
 def do_test_runs(
         args: Arguments,
+        itinerary: list[tuple[str, str]],
 ) -> None:
-    itinerary = assemble_itinerary(args)
     if len(itinerary) == 0:
         logger.info("No runs to execute.")
         return
@@ -150,8 +153,12 @@ def do_test_runs(
                                     finished_at=run_result.finished_at,
                                 ),
                             )
-                    case ("infeasible", _):
-                        pass
+                    case ("infeasible", reason):
+                        raise_undeclared_infeasible(
+                            challenge_method_registration=challenge_method_registration,
+                            data_description=data_set.data_description,
+                            reason=reason,
+                        )
                     case answer:
                         raise ValueError(f"Unexpected return type: {type(answer)}")
             except KeyboardInterrupt as ex:
@@ -194,6 +201,8 @@ def update_challenge_registration():
                     strategy_name=x.strategy_name,
                     numerical_tolerance=x.numerical_tolerance.value,
                     requires_gpu=x.requires_gpu,
+                    infeasible_beyond_regressor_value=x.infeasible_beyond_regressor_value,
+                    infeasible_reason=x.infeasible_reason,
                 )
                 for x in CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED
             ]
@@ -205,7 +214,17 @@ def main() -> None:
     logger.info(f"Running {__file__}")
     args = parse_args()
     update_challenge_registration()
-    do_test_runs(args)
+    itinerary = assemble_itinerary(
+        args,
+        declared_infeasible=declared_infeasible_cells(
+            strategy_registry=CONDITIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED,
+            data_sizes=DATA_SIZE_LIST_CONDITIONAL_MAXIMAL,
+        ),
+    )
+    if args.planning_only:
+        print_planned_itinerary(itinerary)
+        return
+    do_test_runs(args, itinerary)
     logger.info("Done!")
 
 

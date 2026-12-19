@@ -3,8 +3,9 @@
 Each script accepts ``--quick`` (a smoke test of each challenge's smallest sizes) and either ``--runs N`` (every
 strategy and size exactly N more times; ``--runs 0`` only refreshes the strategy registrations) or
 ``--target-num-samples N`` (only what is missing so that every feasible strategy and size has at least N timings in
-the challenge's run log, so an interrupted run can be repeated). Cells that return "infeasible" never get rows, so
-they are always reported as short.
+the challenge's run log, so an interrupted run can be repeated). Cells a strategy declares infeasible
+(``infeasible_beyond_regressor_value``) are never scheduled or counted as short. ``--planning-only`` prints the
+steps that would run, one ``Planned step: <strategy> <size code>`` line each, and runs and records nothing.
 """
 import argparse
 import importlib
@@ -15,7 +16,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
-from spark_agg_methods_common_python.perf_test_common import Challenge, RunnerArgumentsBase, construct_result_file_path
+from spark_agg_methods_common_python.perf_test_common import (
+    Challenge, ChallengeMethodRegistrationBase, RunnerArgumentsBase, construct_result_file_path,
+    declared_infeasible_cells,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +32,9 @@ type Cell = tuple[str, str]  # (strategy name, size code)
 class ChallengeRunner:
     """A challenge runner module, exposing parse_args(), main() and a CHALLENGE constant.
 
-    By convention the module also has ``DATA_SIZE_LIST_<CHALLENGE>_MAXIMAL`` and defines exactly one run log
-    writer class (the one that declares ``RUN_LOG_FILE_NAME``); nothing else needs to be named.
+    By convention the module also has ``DATA_SIZE_LIST_<CHALLENGE>_MAXIMAL``, imports exactly one
+    ``<CHALLENGE>_STRATEGY_REGISTRY_<ENGINE>`` and defines exactly one run log writer class (the one that declares
+    ``RUN_LOG_FILE_NAME``); nothing else needs to be named.
     """
     module: ModuleType
 
@@ -45,6 +50,20 @@ class ChallengeRunner:
     def size_list_name(self) -> str:
         """Module attribute holding what the runner logs."""
         return f"DATA_SIZE_LIST_{self.challenge.name}_MAXIMAL"
+
+    @property
+    def strategy_registry(self) -> list[ChallengeMethodRegistrationBase]:
+        prefix = f"{self.challenge.name}_STRATEGY_REGISTRY_"
+        registries = [value for name, value in vars(self.module).items() if name.startswith(prefix)]
+        if len(registries) != 1:
+            raise TypeError(f"{self.module.__name__} must have exactly one {prefix}* registry, found {len(registries)}")
+        return registries[0]
+
+    def declared_infeasible_cells(self) -> set[Cell]:
+        return declared_infeasible_cells(
+            strategy_registry=self.strategy_registry,
+            data_sizes=getattr(self.module, self.size_list_name),
+        )
 
     @property
     def writer_class(self) -> type:
@@ -100,12 +119,17 @@ def discover_challenge_runners[T: ChallengeRunner](
     ]
 
 
-def missing_runs(args: RunnerArgumentsBase, timed_size_codes: set[str], logged: Counter[Cell]) -> dict[Cell, int]:
+def missing_runs(
+        args: RunnerArgumentsBase,
+        timed_size_codes: set[str],
+        logged: Counter[Cell],
+        declared_infeasible: set[Cell],
+) -> dict[Cell, int]:
     shortfalls = {
         (strategy_name, size_code): args.num_runs - logged[(strategy_name, size_code)]
         for strategy_name in args.strategy_names
         for size_code in args.sizes
-        if size_code in timed_size_codes
+        if size_code in timed_size_codes and (strategy_name, size_code) not in declared_infeasible
     }
     return {cell: n for cell, n in shortfalls.items() if n > 0}
 
@@ -115,6 +139,7 @@ class PerfRunnerRequest:
     num_runs: int  # the exact number of runs per cell, or with ``top_up`` the number of timings to end up with
     top_up: bool
     runner_argv: list[str]  # what the challenge runners' own parse_args should see
+    planning_only: bool  # print the steps that would run; run and record nothing
     quick: bool = False  # a smoke test: one run of each challenge's smallest sizes, unshuffled
 
     def argv_for(self, challenge: "ChallengeRunner") -> list[str]:
@@ -131,6 +156,9 @@ def parse_request(argv: list[str]) -> PerfRunnerRequest:
     parser.add_argument(
         "--quick", action="store_true",
         help="smoke test: one run (unless --runs says otherwise) of each challenge's smallest sizes, unshuffled")
+    parser.add_argument(
+        "--planning-only", action="store_true",
+        help="print the (strategy, size) steps that would run; run and record nothing")
     args, runner_argv = parser.parse_known_args(argv)
     if args.runs is not None and args.target_num_samples is not None:
         parser.error("--runs and --target-num-samples cannot be specified together")
@@ -145,7 +173,13 @@ def parse_request(argv: list[str]) -> PerfRunnerRequest:
     return PerfRunnerRequest(
         num_runs=num_runs,
         top_up=top_up,
-        runner_argv=[*(["--no-shuffle"] if args.quick else []), *runner_argv, "--runs", str(num_runs)],
+        runner_argv=[
+            *(["--no-shuffle"] if args.quick else []),
+            *runner_argv,
+            *(["--planning-only"] if args.planning_only else []),
+            "--runs", str(num_runs),
+        ],
+        planning_only=args.planning_only,
         quick=args.quick,
     )
 
@@ -164,7 +198,13 @@ def run_challenges_in_process(
             continue
         args = challenge.module.parse_args()
         timed_size_codes = challenge.timed_size_codes()
-        remaining = missing_runs(args=args, timed_size_codes=timed_size_codes, logged=challenge.count_logged_runs())
+        declared_infeasible = challenge.declared_infeasible_cells()
+        remaining = missing_runs(
+            args=args,
+            timed_size_codes=timed_size_codes,
+            logged=challenge.count_logged_runs(),
+            declared_infeasible=declared_infeasible,
+        )
         for shortfall in sorted(set(remaining.values()), reverse=True):
             cells = [cell for cell, n in remaining.items() if n == shortfall]
             sys.argv = [
@@ -174,6 +214,13 @@ def run_challenges_in_process(
             ]
             challenge.module.main()
         sys.argv = [program, *request.argv_for(challenge)]
-        short = missing_runs(args=args, timed_size_codes=timed_size_codes, logged=challenge.count_logged_runs())
+        if request.planning_only:
+            continue  # nothing was recorded
+        short = missing_runs(
+            args=args,
+            timed_size_codes=timed_size_codes,
+            logged=challenge.count_logged_runs(),
+            declared_infeasible=declared_infeasible,
+        )
         if remaining:
             logger.info(f"{challenge.name}: {len(short)} cells still below {args.num_runs} timings: {sorted(short)}")

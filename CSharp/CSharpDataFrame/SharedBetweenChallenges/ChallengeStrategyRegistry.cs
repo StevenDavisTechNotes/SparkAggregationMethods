@@ -53,6 +53,9 @@ public static class ChallengeStrategyRegistry
                 ["strategy_name"] = s.Method.StrategyName,
                 ["numerical_tolerance"] = s.NumericalTolerance,
                 ["requires_gpu"] = s.Method.requires_gpu,
+                // no C# strategy has a data size it cannot run
+                ["infeasible_beyond_regressor_value"] = null,
+                ["infeasible_reason"] = null,
             }).ToArray()),
             ["expected_regressor_values"] = new JsonArray(expectedRegressorValues.Select(v => (JsonNode)v).ToArray()),
         };

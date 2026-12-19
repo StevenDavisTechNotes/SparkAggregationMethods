@@ -15,7 +15,9 @@
                         "interface": "msft_data_frame",
                         "strategy_name": "VanillaCSharpSingleThreadDataframeNaive",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [
@@ -45,7 +47,9 @@
                         "interface": "none",
                         "strategy_name": "VanillaCSharpSingleThreadLinqGroupBy",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "csharp",
@@ -54,7 +58,9 @@
                         "interface": "none",
                         "strategy_name": "VanillaCSharpSingleThreadDictionaryAccumulator",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "csharp",
@@ -63,7 +69,9 @@
                         "interface": "none",
                         "strategy_name": "VanillaCSharpSingleThreadWelford",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "csharp",
@@ -72,7 +80,9 @@
                         "interface": "none",
                         "strategy_name": "VanillaCSharpParallelPartitioned",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "csharp",
@@ -81,7 +91,9 @@
                         "interface": "none",
                         "strategy_name": "VanillaCSharpSingleThreadSortScan",
                         "numerical_tolerance": 1E-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [

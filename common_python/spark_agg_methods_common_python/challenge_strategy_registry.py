@@ -24,6 +24,8 @@ class ChallengeStrategyRegistrationKeyColumns(BaseModel):
 class ChallengeStrategyRegistration(ChallengeStrategyRegistrationKeyColumns):
     numerical_tolerance: float
     requires_gpu: bool
+    infeasible_beyond_regressor_value: int | None  # data sizes whose regressor value is at or above it are infeasible
+    infeasible_reason: str | None
 
 
 class ChallengeResultLogFileRegistration(BaseModel):

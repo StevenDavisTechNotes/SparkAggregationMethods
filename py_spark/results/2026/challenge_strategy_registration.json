@@ -16,7 +16,9 @@
                         "interface": "sql",
                         "strategy_name": "bilevel_pyspark_sql_join",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -25,7 +27,9 @@
                         "interface": "fluent",
                         "strategy_name": "bilevel_pyspark_df_join",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -34,7 +38,9 @@
                         "interface": "pandas",
                         "strategy_name": "bilevel_pyspark_df_grp_pandas",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -43,7 +49,9 @@
                         "interface": "pandas",
                         "strategy_name": "bilevel_pyspark_df_grp_pandas_numba",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": true
+                        "requires_gpu": true,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -52,7 +60,9 @@
                         "interface": "pandas",
                         "strategy_name": "bilevel_pyspark_df_grp_pandas_numpy",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -61,7 +71,9 @@
                         "interface": "sql",
                         "strategy_name": "bilevel_pyspark_sql_nested",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -70,7 +82,9 @@
                         "interface": "fluent",
                         "strategy_name": "bilevel_pyspark_df_nested",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -79,7 +93,9 @@
                         "interface": "fluent",
                         "strategy_name": "bilevel_pyspark_df_window",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -88,7 +104,9 @@
                         "interface": "rdd",
                         "strategy_name": "bilevel_pyspark_rdd_grp_map",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 1,
+                        "infeasible_reason": "requires all values per key to fit in memory"
                     },
                     {
                         "language": "python",
@@ -97,7 +115,9 @@
                         "interface": "rdd",
                         "strategy_name": "bilevel_pyspark_rdd_reduce_1",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -106,7 +126,9 @@
                         "interface": "rdd",
                         "strategy_name": "bilevel_pyspark_rdd_reduce_2",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -115,7 +137,9 @@
                         "interface": "rdd",
                         "strategy_name": "bilevel_pyspark_rdd_map_part",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [
@@ -140,7 +164,9 @@
                         "interface": "sql",
                         "strategy_name": "conditional_pyspark_sql_join",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -149,7 +175,9 @@
                         "interface": "fluent",
                         "strategy_name": "conditional_pyspark_df_join",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -158,7 +186,9 @@
                         "interface": "sql",
                         "strategy_name": "conditional_pyspark_sql_null",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -167,7 +197,9 @@
                         "interface": "fluent",
                         "strategy_name": "conditional_pyspark_df_null",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -176,7 +208,9 @@
                         "interface": "fluent",
                         "strategy_name": "conditional_pyspark_df_zero",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -185,7 +219,9 @@
                         "interface": "pandas",
                         "strategy_name": "conditional_pyspark_df_grp_pandas",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 90000000,
+                        "infeasible_reason": "panda dataframe must fit in memory, get socket timeout"
                     },
                     {
                         "language": "python",
@@ -194,7 +230,9 @@
                         "interface": "pandas",
                         "strategy_name": "conditional_pyspark_df_grp_pandas_numba",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": true
+                        "requires_gpu": true,
+                        "infeasible_beyond_regressor_value": 90000000,
+                        "infeasible_reason": "Whole Panda dataframe must fit in memory"
                     },
                     {
                         "language": "python",
@@ -203,7 +241,9 @@
                         "interface": "pandas",
                         "strategy_name": "conditional_pyspark_df_grp_pandas_numpy",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 90000000,
+                        "infeasible_reason": "Whole Panda dataframe must fit in memory"
                     },
                     {
                         "language": "python",
@@ -212,7 +252,9 @@
                         "interface": "sql",
                         "strategy_name": "conditional_pyspark_sql_nested",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -221,7 +263,9 @@
                         "interface": "fluent",
                         "strategy_name": "conditional_pyspark_df_nested",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -230,7 +274,9 @@
                         "interface": "fluent",
                         "strategy_name": "conditional_pyspark_df_window",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 90000000,
+                        "infeasible_reason": "Low on memory, unable to spill since RowBasedKeyValueBatch"
                     },
                     {
                         "language": "python",
@@ -239,7 +285,9 @@
                         "interface": "rdd",
                         "strategy_name": "conditional_pyspark_rdd_grp_map",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 90000,
+                        "infeasible_reason": "Requires all values per key to fit in memory"
                     },
                     {
                         "language": "python",
@@ -248,7 +296,9 @@
                         "interface": "rdd",
                         "strategy_name": "conditional_pyspark_rdd_reduce",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -257,7 +307,9 @@
                         "interface": "rdd",
                         "strategy_name": "conditional_pyspark_rdd_map_part",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [
@@ -286,7 +338,9 @@
                         "interface": "pandas",
                         "strategy_name": "dedupe_pyspark_df_nested_pandas",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 102000,
+                        "infeasible_reason": "Unknown reason"
                     },
                     {
                         "language": "python",
@@ -295,7 +349,9 @@
                         "interface": "fluent",
                         "strategy_name": "dedupe_pyspark_df_nested_python",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -304,7 +360,9 @@
                         "interface": "fluent",
                         "strategy_name": "dedupe_pyspark_df_nested_w_col",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 50200,
+                        "infeasible_reason": "Unknown reason"
                     },
                     {
                         "language": "python",
@@ -313,7 +371,9 @@
                         "interface": "fluent",
                         "strategy_name": "dedupe_pyspark_df_window",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 50200,
+                        "infeasible_reason": "Takes more than 25 minutes at 60k and above"
                     },
                     {
                         "language": "python",
@@ -322,7 +382,9 @@
                         "interface": "rdd",
                         "strategy_name": "dedupe_pyspark_rdd_grp",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 102000,
+                        "infeasible_reason": "Unknown reason"
                     },
                     {
                         "language": "python",
@@ -331,7 +393,9 @@
                         "interface": "rdd",
                         "strategy_name": "dedupe_pyspark_rdd_map_part",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -340,7 +404,9 @@
                         "interface": "rdd",
                         "strategy_name": "dedupe_pyspark_rdd_reduce",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [
@@ -376,7 +442,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_mappart_single_threaded",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000,
+                        "infeasible_reason": "Single thread mapPartitions is limited to 1 segment"
                     },
                     {
                         "language": "python",
@@ -385,7 +453,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_mappart_odd_even",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Times out"
                     },
                     {
                         "language": "python",
@@ -394,7 +464,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_mappart_partials",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 100000,
+                        "infeasible_reason": "Unreliable in local mode"
                     },
                     {
                         "language": "python",
@@ -403,7 +475,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_reduce_asymm_part",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Unreliable"
                     },
                     {
                         "language": "python",
@@ -412,7 +486,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_prep_mappart",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Too many partitions: one Python worker (and port) per task exhausts Windows ports"
                     },
                     {
                         "language": "python",
@@ -421,7 +497,9 @@
                         "interface": "fluent",
                         "strategy_name": "sectional_pyspark_df_prep_txt",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Too many partitions: one Python worker (and port) per task exhausts Windows ports"
                     },
                     {
                         "language": "python",
@@ -430,7 +508,9 @@
                         "interface": "fluent",
                         "strategy_name": "sectional_pyspark_df_prep_grp_csv",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Too many partitions: one Python worker (and port) per task exhausts Windows ports"
                     },
                     {
                         "language": "python",
@@ -439,7 +519,9 @@
                         "interface": "fluent",
                         "strategy_name": "sectional_pyspark_df_join_grp",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 100000,
+                        "infeasible_reason": "Requires that all records for a student must fit in memory simultaneously."
                     },
                     {
                         "language": "python",
@@ -448,7 +530,9 @@
                         "interface": "rdd",
                         "strategy_name": "sectional_pyspark_rdd_join_mappart",
                         "numerical_tolerance": -1.0,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 10000000,
+                        "infeasible_reason": "Times out"
                     }
                 ],
                 "expected_regressor_values": [
@@ -477,7 +561,9 @@
                         "interface": "sql",
                         "strategy_name": "vanilla_pyspark_sql",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -486,7 +572,9 @@
                         "interface": "sql",
                         "strategy_name": "vanilla_pyspark_df_grp_builtin",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -495,7 +583,9 @@
                         "interface": "pandas",
                         "strategy_name": "vanilla_pyspark_df_grp_pandas",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -504,7 +594,9 @@
                         "interface": "pandas",
                         "strategy_name": "vanilla_pyspark_df_grp_numpy",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -513,7 +605,9 @@
                         "interface": "pandas",
                         "strategy_name": "vanilla_pyspark_df_grp_numba",
                         "numerical_tolerance": 1e-10,
-                        "requires_gpu": true
+                        "requires_gpu": true,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -522,7 +616,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_pyspark_rdd_grp_map",
                         "numerical_tolerance": 5e-12,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": 90000,
+                        "infeasible_reason": "Requires that all values per key fit into memory at once"
                     },
                     {
                         "language": "python",
@@ -531,7 +627,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_pyspark_rdd_reduce",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "python",
@@ -540,7 +638,9 @@
                         "interface": "rdd",
                         "strategy_name": "vanilla_pyspark_rdd_mappart",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [

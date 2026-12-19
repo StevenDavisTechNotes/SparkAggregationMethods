@@ -7,6 +7,8 @@ using System.Runtime.InteropServices;
 static class PerfTestCommonConstants
 {
     public const string ELAPSED_TIME_COLUMN_NAME = "elapsed_time";
+    /// <summary>Prefix of each line --planning-only prints; perf_test_runner_for_py_all collects them (same literal as PLANNED_STEP_PREFIX in perf_test_common.py).</summary>
+    public const string PLANNED_STEP_PREFIX = "Planned step:";
     public const int LOCAL_NUM_EXECUTORS = 5;
     public const int TESTING_YEAR = 2026;
 
@@ -207,6 +209,7 @@ public record PersistedRunResultBase<TSolutionInterface>(
 public record RunnerArgumentsBase(
     int NumRuns,
     bool TopUp,
+    bool PlanningOnly,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,
@@ -217,6 +220,7 @@ public record RunnerArgumentsBase(
 public record GenericArgumentsBase(
     int NumRuns,
     bool TopUp,
+    bool PlanningOnly,
     int? RandomSeed,
     bool Shuffle,
     string[] Sizes,

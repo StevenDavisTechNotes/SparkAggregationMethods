@@ -52,6 +52,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_SQL,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_sql_join
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -63,6 +65,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_df_join
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -74,6 +78,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_SQL,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_sql_null
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -85,6 +91,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_df_null
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -96,6 +104,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_df_zero
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -107,6 +117,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="panda dataframe must fit in memory, get socket timeout",
         delegate=conditional_pyspark_df_grp_pandas
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -118,6 +130,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=True,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Whole Panda dataframe must fit in memory",
         delegate=conditional_pyspark_df_grp_pandas_numba
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -129,6 +143,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_PANDAS,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Whole Panda dataframe must fit in memory",
         delegate=conditional_pyspark_df_grp_pandas_numpy
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -140,6 +156,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_SQL,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_sql_nested
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -151,6 +169,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_df_nested
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -162,6 +182,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_DATAFRAME_FLUENT,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Low on memory, unable to spill since RowBasedKeyValueBatch",
         delegate=conditional_pyspark_df_window
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -173,6 +195,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=90000,
+        infeasible_reason="Requires all values per key to fit in memory",
         delegate=conditional_pyspark_rdd_grp_map
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -184,6 +208,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_rdd_reduce
     ),
     SixFieldChallengeMethodPythonPysparkRegistration(
@@ -195,6 +221,8 @@ CONDITIONAL_STRATEGY_REGISTRY_PYSPARK: list[SixFieldChallengeMethodPythonPyspark
         interface=SolutionInterfacePySpark.PYSPARK_RDD,
         requires_gpu=False,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=conditional_pyspark_rdd_map_part
     ),
 ]

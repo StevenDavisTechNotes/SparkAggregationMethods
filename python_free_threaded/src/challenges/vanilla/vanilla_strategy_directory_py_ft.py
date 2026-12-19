@@ -20,6 +20,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_FREE_THREADED: list[ChallengeMethodPythonFreeTh
         interface=SolutionInterfacePythonFreeThreaded.QUEUES,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_ft_queue_pd_prog_numpy,
     ),
     ChallengeMethodPythonFreeThreadedRegistration(
@@ -31,6 +33,8 @@ VANILLA_STRATEGY_REGISTRY_PYTHON_FREE_THREADED: list[ChallengeMethodPythonFreeTh
         interface=SolutionInterfacePythonFreeThreaded.QUEUES,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_py_ft_queue_pd_prog_numpy_1_reader,
     ),
 ]

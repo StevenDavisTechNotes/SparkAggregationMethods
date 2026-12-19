@@ -2,6 +2,7 @@
 //!
 //! usage (from the `rust` directory): cargo run --release -- --num-runs 1
 //!                                    cargo run --release -- --target-num-samples 3
+//!                                    cargo run --release -- --target-num-samples 3 --planning-only
 
 mod common;
 mod vanilla;
@@ -18,6 +19,9 @@ struct Cli {
     /// Run only what is missing so that every strategy and size has at least this many timings in the run log.
     #[arg(long)]
     target_num_samples: Option<usize>,
+    /// Print the planned (strategy, size) steps; run and record nothing.
+    #[arg(long)]
+    planning_only: bool,
     /// Seed for shuffling the run order.
     #[arg(long)]
     random_seed: Option<u64>,
@@ -53,6 +57,7 @@ fn main() -> anyhow::Result<()> {
         sizes: cli.sizes,
         strategies: cli.strategies,
         parallelism,
+        planning_only: cli.planning_only,
     })?;
     info!("Done!");
     Ok(())

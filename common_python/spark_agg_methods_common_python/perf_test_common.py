@@ -5,12 +5,12 @@ import random
 import sys
 import tempfile
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from dataclasses import fields as dataclass_fields
 from enum import Enum
 from pathlib import Path
-from typing import Generic, Literal, TextIO, TypeVar
+from typing import Generic, Literal, NoReturn, TextIO, TypeVar
 
 from spark_agg_methods_common_python.utils.utils import set_random_seed
 
@@ -156,7 +156,16 @@ class ChallengeMethodRegistrationBase(Generic[TSolutionInterface, TChallengeMeth
     engine: CalcEngine
     interface: TSolutionInterface
     requires_gpu: bool
+    # the smallest regressor_value at which the strategy cannot run; every larger data size is infeasible too
+    infeasible_beyond_regressor_value: int | None
+    infeasible_reason: str | None
     delegate: TChallengeMethodDelegate
+
+    def __post_init__(self) -> None:
+        if (self.infeasible_beyond_regressor_value is None) != (self.infeasible_reason is None):
+            raise ValueError(
+                f"{self.strategy_name}: infeasible_beyond_regressor_value and infeasible_reason "
+                f"must both be set or both be None")
 
 
 class DataSetDescriptionBase(ABC):
@@ -307,15 +316,62 @@ class RunnerArgumentsBase:
     shuffle: bool
     sizes: list[str]
     strategy_names: list[str]
+    planning_only: bool
+
+
+PLANNED_STEP_PREFIX = "Planned step:"  # Rust (common.rs) and C# (PerfTestCommonConstants) print the same prefix
+
+
+def is_declared_infeasible(*, infeasible_beyond_regressor_value: int | None, regressor_value: int) -> bool:
+    return infeasible_beyond_regressor_value is not None and regressor_value >= infeasible_beyond_regressor_value
+
+
+def declared_infeasible_cells(
+        *,
+        strategy_registry: Iterable[ChallengeMethodRegistrationBase],
+        data_sizes: Sequence[DataSetDescriptionBase],
+) -> set[tuple[str, str]]:
+    """(strategy_name, size_code) of every cell the registry declares infeasible."""
+    return {
+        (strategy.strategy_name, size.size_code)
+        for strategy in strategy_registry
+        for size in data_sizes
+        if is_declared_infeasible(
+            infeasible_beyond_regressor_value=strategy.infeasible_beyond_regressor_value,
+            regressor_value=size.regressor_value)
+    }
+
+
+def raise_undeclared_infeasible(
+        *,
+        challenge_method_registration: ChallengeMethodRegistrationBase,
+        data_description: DataSetDescriptionBase,
+        reason: str,
+) -> NoReturn:
+    """Itineraries leave out declared-infeasible cells, so any "infeasible" a runner receives was not declared."""
+    raise ValueError(
+        f"{challenge_method_registration.strategy_name} returned infeasible for {data_description.size_code} "
+        f"({data_description.regressor_field_name()}={data_description.regressor_value}): {reason}; "
+        f"its registration declares infeasible_beyond_regressor_value="
+        f"{challenge_method_registration.infeasible_beyond_regressor_value}")
+
+
+def print_planned_itinerary(itinerary: list[tuple[str, str]]) -> None:
+    """--planning-only: one stdout line per step, which perf_test_runner_for_py_all collects."""
+    for strategy_name, size_code in itinerary:
+        print(f"{PLANNED_STEP_PREFIX} {strategy_name} {size_code}", flush=True)
 
 
 def assemble_itinerary(
         args: RunnerArgumentsBase,
+        *,
+        declared_infeasible: set[tuple[str, str]],
 ) -> list[tuple[str, str]]:
     itinerary: list[tuple[str, str]] = [
         (strategy_name, size_code)
         for strategy_name in args.strategy_names
         for size_code in args.sizes
+        if (strategy_name, size_code) not in declared_infeasible
         for _ in range(0, args.num_runs)
     ]
     if args.random_seed is not None:

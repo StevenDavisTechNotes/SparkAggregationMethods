@@ -27,6 +27,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_BAG,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=9000000,
+        infeasible_reason="EOM before calling accumulator",
         delegate=vanilla_dask_bag_accumulate,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -38,6 +40,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_BAG,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=9000000,
+        infeasible_reason="EOM before calling accumulator",
         delegate=vanilla_dask_bag_fold,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -49,6 +53,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_BAG,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=9000000,
+        infeasible_reason="EOM before calling accumulator",
         delegate=vanilla_dask_bag_foldby,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -60,6 +66,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_BAG,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=9000000,
+        infeasible_reason="EOM before calling accumulator",
         delegate=vanilla_dask_bag_map_partitions,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -71,6 +79,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_BAG,
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=9000000,
+        infeasible_reason="EOM before calling accumulator",
         delegate=vanilla_dask_bag_reduction,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -82,6 +92,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_DATAFRAME,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=900000,
+        infeasible_reason="Pandas dataframe requires all data in memory per key",
         delegate=vanilla_dask_ddf_grp_apply,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -93,6 +105,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_DATAFRAME,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=900000,
+        infeasible_reason="Unknown reason",
         delegate=vanilla_dask_ddf_grp_udaf,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -104,6 +118,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         interface=SolutionInterfaceDask.DASK_DELAYED,
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_dask_delayed_pl_chunks,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -116,6 +132,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         numerical_tolerance=NumericalToleranceExpectations.SIMPLE_SUM,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=90000000,
+        infeasible_reason="Each key's rows must fit in one worker's memory",
         delegate=vanilla_dask_ddf_shuffle_local,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -128,6 +146,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_dask_futures_as_completed,
     ),
     ChallengeMethodPythonDaskRegistration(
@@ -140,6 +160,8 @@ VANILLA_STRATEGY_REGISTRY_DASK: list[ChallengeMethodPythonDaskRegistration] = [
         numerical_tolerance=NumericalToleranceExpectations.NUMPY,
         requires_gpu=False,
         requires_cluster=True,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=vanilla_dask_actors_accumulate,
     ),
 ]

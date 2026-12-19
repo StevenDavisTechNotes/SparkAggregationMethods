@@ -10,6 +10,9 @@ use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 
 pub const TESTING_YEAR: u32 = 2026;
 pub const ELAPSED_TIME_COLUMN_NAME: &str = "elapsed_time";
+/// Prefix of each line `--planning-only` prints; perf_test_runner_for_py_all collects them (same literal as
+/// `PLANNED_STEP_PREFIX` in perf_test_common.py).
+pub const PLANNED_STEP_PREFIX: &str = "Planned step:";
 pub const REGRESSOR_COLUMN_NAME: &str = "num_source_rows";
 pub const NUM_GROUPS: usize = 9;
 /// The one row budget per partition, shared with the Python projects (`TARGET_ROWS_PER_PARTITION`).

@@ -34,7 +34,8 @@ Tooling-enforced rules (line length, isort, autopep8, flake8, `ty`) are in `CLAU
 - Module-level constants are annotated and `UPPER_SNAKE_CASE`
   (`GROUP_BY_COLUMNS: list[str] = [...]`).
 - Pattern-match results with `match`/`case` when a function returns a union (for example
-  `RunResultBase | tuple["infeasible", str]`).
+  `RunResultBase | tuple["infeasible", str]`). A runner treats `"infeasible"` as a bug unless the registration
+  declared it (`raise_undeclared_infeasible`).
 
 ## Naming
 

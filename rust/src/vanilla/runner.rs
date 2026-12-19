@@ -15,8 +15,8 @@ use serde_json::{Map, Value, json};
 
 use super::{CHALLENGE, ENGINE, INTERFACE, LANGUAGE, VanillaStrategy, registry};
 use crate::common::{
-    DATA_SIZES, DataSize, ELAPSED_TIME_COLUMN_NAME, REGRESSOR_COLUMN_NAME, TESTING_YEAR, VanillaGroupResult,
-    load_source_data, load_vanilla_answer, result_file_path, testing_environment,
+    DATA_SIZES, DataSize, ELAPSED_TIME_COLUMN_NAME, PLANNED_STEP_PREFIX, REGRESSOR_COLUMN_NAME, TESTING_YEAR,
+    VanillaGroupResult, load_source_data, load_vanilla_answer, result_file_path, testing_environment,
 };
 
 #[derive(Clone, Copy)]
@@ -34,6 +34,8 @@ pub struct Arguments {
     pub sizes: Vec<String>,
     pub strategies: Vec<String>,
     pub parallelism: usize,
+    /// Print the itinerary and run and record nothing.
+    pub planning_only: bool,
 }
 
 fn run_log_file_name() -> String {
@@ -155,6 +157,9 @@ fn update_challenge_registration(strategies: &[VanillaStrategy]) -> Result<()> {
                         "strategy_name": s.name,
                         "numerical_tolerance": s.numerical_tolerance,
                         "requires_gpu": s.requires_gpu,
+                        // no Rust strategy has a data size it cannot run
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null,
                     })
                 })
                 .collect(),
@@ -306,6 +311,13 @@ pub fn main(args: Arguments) -> Result<()> {
                 .map_or(0, |d| d.as_nanos() as u64)
         });
         itinerary.shuffle(&mut StdRng::seed_from_u64(seed));
+    }
+
+    if args.planning_only {
+        for (name, code) in &itinerary {
+            println!("{PLANNED_STEP_PREFIX} {name} {code}");
+        }
+        return Ok(());
     }
 
     // Only the answers are preloaded; the source data is read from Parquet inside the timer.

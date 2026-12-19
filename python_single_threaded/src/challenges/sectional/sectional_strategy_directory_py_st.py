@@ -18,6 +18,8 @@ SECTIONAL_STRATEGY_REGISTRY_PYTHON_SINGLE_THREADED: list[SectionalChallengeMetho
         interface=SolutionInterfacePythonST.SINGLE_THREADED,
         scale=SolutionScale.SINGLE_LINE,
         requires_gpu=False,
+        infeasible_beyond_regressor_value=None,
+        infeasible_reason=None,
         delegate=sectional_py_st_linear_file_read
     ),
 ]

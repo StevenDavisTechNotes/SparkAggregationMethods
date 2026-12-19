@@ -15,7 +15,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_hashmap_sums",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "rust",
@@ -24,7 +26,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_two_pass_groups",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "rust",
@@ -33,7 +37,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_welford",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "rust",
@@ -42,7 +48,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_sort_scan",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "rust",
@@ -51,7 +59,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_dense_array",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     },
                     {
                         "language": "rust",
@@ -60,7 +70,9 @@
                         "interface": "none",
                         "strategy_name": "vanilla_rust_rayon_partitioned",
                         "numerical_tolerance": 1e-11,
-                        "requires_gpu": false
+                        "requires_gpu": false,
+                        "infeasible_beyond_regressor_value": null,
+                        "infeasible_reason": null
                     }
                 ],
                 "expected_regressor_values": [

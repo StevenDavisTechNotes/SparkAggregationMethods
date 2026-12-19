@@ -32,6 +32,7 @@ from spark_agg_methods_common_python.perf_test_common import (
     NumericalToleranceExpectations, RunnerArgumentsBase, SolutionLanguage, assemble_itinerary,
     construct_result_file_path, declared_infeasible_cells, print_planned_itinerary, raise_undeclared_infeasible,
 )
+from spark_agg_methods_common_python.perf_test_runner_common import ChallengeRunner
 from spark_agg_methods_common_python.utils.pandas_helpers import make_pd_dataframe_from_list_of_named_tuples
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from spark_agg_methods_common_python.utils.utils import int_divide_round_up
@@ -362,6 +363,18 @@ def main() -> None:
             spark_session=spark_session,
         )
     logger.info("Done!")
+
+
+CHALLENGE_RUNNER = ChallengeRunner(
+    module_name=__name__,
+    challenge=CHALLENGE,
+    strategy_registry=SECTIONAL_STRATEGY_REGISTRY_PYSPARK,
+    data_sizes_maximal=DATA_SIZE_LIST_SECTIONAL_MAXIMAL,
+    data_sizes_minimal=DATA_SIZE_LIST_SECTIONAL_MINIMAL,
+    run_log_file_name=SectionalPysparkRunResultFileWriter.RUN_LOG_FILE_NAME,
+    parse_args=parse_args,
+    main=main,
+)
 
 
 if __name__ == "__main__":

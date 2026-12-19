@@ -13,16 +13,21 @@
 import logging
 import sys
 
-from spark_agg_methods_common_python.perf_test_runner_common import (
-    discover_challenge_runners, parse_request, run_challenges_in_process,
-)
+from spark_agg_methods_common_python.perf_test_runner_common import parse_request, run_challenges_in_process
 from spark_agg_methods_common_python.utils.platform import setup_logging
-from src import challenges
+from src.challenges.bilevel import bilevel_runner_py_st
+from src.challenges.conditional import conditional_runner_py_st
+from src.challenges.sectional import sectional_runner_py_st
+from src.challenges.vanilla import vanilla_runner_py_st
 
-#
 logger = logging.getLogger(__name__)
 
-CHALLENGE_RUNNERS = discover_challenge_runners(challenges, "py_st")
+CHALLENGE_RUNNERS = [
+    bilevel_runner_py_st.CHALLENGE_RUNNER,
+    conditional_runner_py_st.CHALLENGE_RUNNER,
+    sectional_runner_py_st.CHALLENGE_RUNNER,
+    vanilla_runner_py_st.CHALLENGE_RUNNER,
+]
 
 
 def main() -> None:

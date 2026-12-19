@@ -13,15 +13,15 @@
 import logging
 import sys
 
-from spark_agg_methods_common_python.perf_test_runner_common import (
-    discover_challenge_runners, parse_request, run_challenges_in_process,
-)
+from spark_agg_methods_common_python.perf_test_runner_common import parse_request, run_challenges_in_process
 from spark_agg_methods_common_python.utils.platform import setup_logging
-from src import challenges
+from src.challenges.vanilla import vanilla_runner_py_ft
 
 logger = logging.getLogger(__name__)
 
-CHALLENGE_RUNNERS = discover_challenge_runners(challenges, "py_ft")
+CHALLENGE_RUNNERS = [
+    vanilla_runner_py_ft.CHALLENGE_RUNNER,
+]
 
 
 def main() -> None:

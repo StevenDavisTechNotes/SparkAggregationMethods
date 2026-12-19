@@ -1,5 +1,3 @@
-import sys
-import types
 from collections import Counter
 
 import pytest
@@ -11,26 +9,37 @@ from spark_agg_methods_common_python.perf_test_common import (
     SolutionLanguage, assemble_itinerary,
 )
 from spark_agg_methods_common_python.perf_test_runner_common import (
-    QUICK_NUM_SIZES, ChallengeRunner, discover_challenge_runners, missing_runs, parse_request,
+    QUICK_NUM_SIZES, ChallengeRunner, missing_runs, parse_request,
 )
 
 
-class FakeWriter:
-    RUN_LOG_FILE_NAME = "fake_runs.csv"
+def unused_parse_args() -> RunnerArgumentsBase:
+    raise AssertionError("not called")
 
 
-def make_runner_module(name: str = "fake_vanilla_runner_x") -> types.ModuleType:
-    module = types.ModuleType(name)
-    module.CHALLENGE = Challenge.VANILLA  # ty: ignore[unresolved-attribute]
-    module.DATA_SIZE_LIST_VANILLA_MAXIMAL = DATA_SIZE_LIST_VANILLA_MAXIMAL  # ty: ignore[unresolved-attribute]
-    module.DATA_SIZE_LIST_VANILLA_MINIMAL = DATA_SIZE_LIST_VANILLA_MINIMAL  # ty: ignore[unresolved-attribute]
-    FakeWriter.__module__ = name
-    module.FakeWriter = FakeWriter  # ty: ignore[unresolved-attribute]
-    return module
+def unused_main() -> None:
+    raise AssertionError("not called")
+
+
+def make_challenge_runner(
+    registry: list[ChallengeMethodRegistrationBase] | None = None,
+) -> ChallengeRunner:
+    return ChallengeRunner(
+        module_name="fake.vanilla_runner_x",
+        challenge=Challenge.VANILLA,
+        strategy_registry=registry or [],
+        data_sizes_maximal=DATA_SIZE_LIST_VANILLA_MAXIMAL,
+        data_sizes_minimal=DATA_SIZE_LIST_VANILLA_MINIMAL,
+        run_log_file_name="fake_runs.csv",
+        parse_args=unused_parse_args,
+        main=unused_main,
+    )
 
 
 def make_registration(
-        name: str, infeasible_beyond_regressor_value: int | None, infeasible_reason: str | None,
+    name: str,
+    infeasible_beyond_regressor_value: int | None,
+    infeasible_reason: str | None,
 ) -> ChallengeMethodRegistrationBase:
     return ChallengeMethodRegistrationBase(
         strategy_name_2018=None,
@@ -47,19 +56,25 @@ def make_registration(
 
 
 def test_declared_infeasible_cells_start_at_the_threshold():
-    module = make_runner_module()
-    module.VANILLA_STRATEGY_REGISTRY_FAKE = [  # ty: ignore[unresolved-attribute]
-        make_registration("a", 90000, "too big"),
-        make_registration("b", None, None),
-    ]
-    cells = ChallengeRunner(module=module).declared_infeasible_cells()
+    cells = make_challenge_runner(
+        [
+            make_registration("a", 90000, "too big"),
+            make_registration("b", None, None),
+        ]
+    ).declared_infeasible_cells()
     # 90000 rows is exactly 3_3_10k, so that size is infeasible and 3_3_1k is not
-    assert cells == {("a", size_code) for size_code in ("3_3_10k", "3_3_100k", "3_3_1m", "3_3_10m")}
+    assert cells == {
+        ("a", size_code) for size_code in ("3_3_10k", "3_3_100k", "3_3_1m", "3_3_10m")
+    }
 
 
 def test_missing_runs_and_itinerary_skip_declared_infeasible_cells():
     args = RunnerArgumentsBase(
-        num_runs=2, random_seed=None, shuffle=False, sizes=["3_3_1k", "3_3_10k"], strategy_names=["a"],
+        num_runs=2,
+        random_seed=None,
+        shuffle=False,
+        sizes=["3_3_1k", "3_3_10k"],
+        strategy_names=["a"],
         planning_only=False,
     )
     declared_infeasible = {("a", "3_3_10k")}
@@ -69,7 +84,10 @@ def test_missing_runs_and_itinerary_skip_declared_infeasible_cells():
         logged=Counter({("a", "3_3_1k"): 1}),
         declared_infeasible=declared_infeasible,
     ) == {("a", "3_3_1k"): 1}
-    assert assemble_itinerary(args, declared_infeasible=declared_infeasible) == [("a", "3_3_1k")] * 2
+    assert (
+        assemble_itinerary(args, declared_infeasible=declared_infeasible)
+        == [("a", "3_3_1k")] * 2
+    )
 
 
 def test_infeasible_fields_must_be_set_together():
@@ -86,32 +104,21 @@ def test_planning_only_is_passed_to_the_challenge_runners():
     assert not parse_request(["--runs", "1"]).planning_only
 
 
-def test_conventions_locate_size_list_writer_and_quick_sizes():
-    runner = ChallengeRunner(module=make_runner_module())
-    assert runner.size_list_name == "DATA_SIZE_LIST_VANILLA_MAXIMAL"
-    assert runner.writer_class is FakeWriter
-    assert runner.quick_size_codes == [x.size_code for x in DATA_SIZE_LIST_VANILLA_MINIMAL][:QUICK_NUM_SIZES]
+def test_name_run_log_and_quick_sizes():
+    runner = make_challenge_runner()
+    assert runner.runner_name == "vanilla_runner_x"
+    assert runner.run_log_file_name == "fake_runs.csv"
+    assert (
+        runner.quick_size_codes
+        == [x.size_code for x in DATA_SIZE_LIST_VANILLA_MINIMAL][:QUICK_NUM_SIZES]
+    )
 
 
 def test_quick_request_restricts_sizes_and_disables_shuffle():
-    runner = ChallengeRunner(module=make_runner_module())
+    runner = make_challenge_runner()
     request = parse_request(["--quick"])
     argv = request.argv_for(runner)
     assert request.quick
     assert "--no-shuffle" in argv
     assert argv[argv.index("--size") + 1:] == runner.quick_size_codes
     assert parse_request(["--runs", "0"]).runner_argv == ["--runs", "0"]
-
-
-def test_discovery_finds_runner_files_of_the_engine_suffix_only(tmp_path, monkeypatch):
-    package_root = tmp_path / "fake_challenges_pkg"
-    for challenge, suffix in (("alpha", "x"), ("beta", "x"), ("beta", "y"), ("gamma", "y")):
-        folder = package_root / challenge
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"{challenge}_runner_{suffix}.py").write_text("")
-    (package_root / "alpha" / "six_runner_base_x.py").write_text("")
-    monkeypatch.syspath_prepend(str(tmp_path))
-    import fake_challenges_pkg  # ty: ignore[unresolved-import]
-    runners = discover_challenge_runners(fake_challenges_pkg, "x")
-    assert [x.name for x in runners] == ["alpha_runner_x", "beta_runner_x"]
-    sys.modules.pop("fake_challenges_pkg", None)

@@ -26,6 +26,7 @@ from spark_agg_methods_common_python.perf_test_common import (
     SolutionLanguage, assemble_itinerary, construct_result_file_path, declared_infeasible_cells,
     print_planned_itinerary, raise_undeclared_infeasible,
 )
+from spark_agg_methods_common_python.perf_test_runner_common import ChallengeRunner
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from src.challenges.six_field_test_data.six_runner_base_py_ft import (
     SixDataSetPythonFreeThreaded, run_one_step_in_python_free_threaded_itinerary,
@@ -224,6 +225,18 @@ def main() -> None:
         return
     do_test_runs(args, itinerary)
     logger.info("Done!")
+
+
+CHALLENGE_RUNNER = ChallengeRunner(
+    module_name=__name__,
+    challenge=CHALLENGE,
+    strategy_registry=VANILLA_STRATEGY_REGISTRY_PYTHON_FREE_THREADED,
+    data_sizes_maximal=DATA_SIZE_LIST_VANILLA_MAXIMAL,
+    data_sizes_minimal=DATA_SIZE_LIST_VANILLA_MINIMAL,
+    run_log_file_name=VanillaPythonFreeThreadedRunResultFileWriter.RUN_LOG_FILE_NAME,
+    parse_args=parse_args,
+    main=main,
+)
 
 
 if __name__ == "__main__":

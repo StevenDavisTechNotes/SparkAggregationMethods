@@ -25,6 +25,7 @@ from spark_agg_methods_common_python.perf_test_common import (
     RunResultBase, SolutionLanguage, assemble_itinerary, construct_result_file_path, declared_infeasible_cells,
     print_planned_itinerary, raise_undeclared_infeasible,
 )
+from spark_agg_methods_common_python.perf_test_runner_common import ChallengeRunner
 from spark_agg_methods_common_python.utils.platform import setup_logging
 from src.challenges.bilevel.bilevel_strategy_directory_pyspark import BILEVEL_STRATEGY_REGISTRY_PYSPARK
 from src.challenges.six_field_test_data.six_runner_base_pyspark import (
@@ -263,6 +264,18 @@ def main() -> None:
             spark_session=spark_session,
         )
     logger.info("Done!")
+
+
+CHALLENGE_RUNNER = ChallengeRunner(
+    module_name=__name__,
+    challenge=CHALLENGE,
+    strategy_registry=BILEVEL_STRATEGY_REGISTRY_PYSPARK,
+    data_sizes_maximal=DATA_SIZE_LIST_BILEVEL_MAXIMAL,
+    data_sizes_minimal=DATA_SIZE_LIST_BILEVEL_MINIMAL,
+    run_log_file_name=BilevelPysparkRunResultFileWriter.RUN_LOG_FILE_NAME,
+    parse_args=parse_args,
+    main=main,
+)
 
 
 if __name__ == "__main__":

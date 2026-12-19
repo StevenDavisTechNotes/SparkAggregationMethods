@@ -21,31 +21,36 @@ import logging
 import subprocess
 import sys
 from collections import Counter
-from dataclasses import dataclass
 
 from spark_agg_methods_common_python.perf_test_common import (
     RunnerArgumentsBase, SolutionInterfacePySpark, assemble_itinerary,
 )
-from spark_agg_methods_common_python.perf_test_runner_common import (
-    Cell, ChallengeRunner, discover_challenge_runners, missing_runs, parse_request,
-)
+from spark_agg_methods_common_python.perf_test_runner_common import Cell, ChallengeRunner, missing_runs, parse_request
 from spark_agg_methods_common_python.utils.platform import setup_logging
-from src import challenges
+from src.challenges.bilevel import bilevel_runner_pyspark
+from src.challenges.conditional import conditional_runner_pyspark
+from src.challenges.dedupe import dedupe_runner_pyspark
+from src.challenges.sectional import sectional_runner_pyspark
+from src.challenges.vanilla import vanilla_runner_pyspark
 
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
-class PysparkChallengeRunner(ChallengeRunner):
-    def rdd_strategy_names(self) -> set[str]:
-        return {
-            x.strategy_name
-            for x in self.strategy_registry
-            if x.interface == SolutionInterfacePySpark.PYSPARK_RDD
-        }
+def rdd_strategy_names(challenge: ChallengeRunner) -> set[str]:
+    return {
+        x.strategy_name
+        for x in challenge.strategy_registry
+        if x.interface == SolutionInterfacePySpark.PYSPARK_RDD
+    }
 
 
-CHALLENGE_RUNNERS = discover_challenge_runners(challenges, "pyspark", PysparkChallengeRunner)
+CHALLENGE_RUNNERS = [
+    bilevel_runner_pyspark.CHALLENGE_RUNNER,
+    conditional_runner_pyspark.CHALLENGE_RUNNER,
+    dedupe_runner_pyspark.CHALLENGE_RUNNER,
+    sectional_runner_pyspark.CHALLENGE_RUNNER,
+    vanilla_runner_pyspark.CHALLENGE_RUNNER,
+]
 
 
 def leaks_sockets_per_python_worker() -> bool:
@@ -53,11 +58,11 @@ def leaks_sockets_per_python_worker() -> bool:
 
 
 def plan_children(
-        args: RunnerArgumentsBase,
-        rdd_strategy_names: set[str],
-        timed_size_codes: set[str],
-        logged: Counter[Cell],
-        declared_infeasible: set[Cell],
+    args: RunnerArgumentsBase,
+    rdd_strategy_names: set[str],
+    timed_size_codes: set[str],
+    logged: Counter[Cell],
+    declared_infeasible: set[Cell],
 ) -> list[list[str]]:
     """The command line arguments of each child process needed to reach ``args.num_runs`` timings per cell.
 
@@ -75,22 +80,55 @@ def plan_children(
     children: list[list[str]] = []
     for shortfall in sorted(set(remaining.values()), reverse=True):
         cells = [
-            cell for cell, n in remaining.items()
+            cell
+            for cell, n in remaining.items()
             if n == shortfall and cell[0] not in rdd_strategy_names
         ]
         if not cells:
             continue
-        children.append([
-            "--runs", str(shortfall),
-            "--shuffle" if args.shuffle else "--no-shuffle",
-            *(["--random-seed", str(args.random_seed)] if args.random_seed is not None else []),
-            "--size", *[x for x in args.sizes if any(x == size_code for _, size_code in cells)],
-            "--strategy", *[x for x in args.strategy_names if any(x == strategy for strategy, _ in cells)],
-        ])
-    for strategy_name, size_code in assemble_itinerary(args, declared_infeasible=declared_infeasible):
-        if strategy_name in rdd_strategy_names and remaining.get((strategy_name, size_code), 0) > 0:
+        children.append(
+            [
+                "--runs",
+                str(shortfall),
+                "--shuffle" if args.shuffle else "--no-shuffle",
+                *(
+                    ["--random-seed", str(args.random_seed)]
+                    if args.random_seed is not None
+                    else []
+                ),
+                "--size",
+                *[
+                    x
+                    for x in args.sizes
+                    if any(x == size_code for _, size_code in cells)
+                ],
+                "--strategy",
+                *[
+                    x
+                    for x in args.strategy_names
+                    if any(x == strategy for strategy, _ in cells)
+                ],
+            ]
+        )
+    for strategy_name, size_code in assemble_itinerary(
+        args, declared_infeasible=declared_infeasible
+    ):
+        if (
+            strategy_name in rdd_strategy_names
+            and remaining.get((strategy_name, size_code), 0) > 0
+        ):
             remaining[(strategy_name, size_code)] -= 1
-            children.append(["--runs", "1", "--no-shuffle", "--size", size_code, "--strategy", strategy_name])
+            children.append(
+                [
+                    "--runs",
+                    "1",
+                    "--no-shuffle",
+                    "--size",
+                    size_code,
+                    "--strategy",
+                    strategy_name,
+                ]
+            )
     return children
 
 
@@ -98,7 +136,8 @@ def run_child(challenge: ChallengeRunner, child_args: list[str]) -> bool:
     command = [
         sys.executable,
         *(["-" + "O" * sys.flags.optimize] if sys.flags.optimize else []),
-        "-m", challenge.module.__name__,
+        "-m",
+        challenge.module_name,
         *child_args,
     ]
     return subprocess.run(command, check=False).returncode == 0
@@ -111,28 +150,32 @@ def main() -> None:
     for challenge in CHALLENGE_RUNNERS:
         sys.argv[1:] = request.argv_for(challenge)
         if request.num_runs == 0 and not request.top_up:
-            challenge.module.main()  # only refreshes the strategy registration, so needs no child process
+            challenge.main()  # only refreshes the strategy registration, so needs no child process
             continue
-        args = challenge.module.parse_args()
+        args = challenge.parse_args()
         # an exact count ignores the run log; debugging-only sizes are never logged, so only top-up skips them
-        timed_size_codes = challenge.timed_size_codes() if request.top_up else set(args.sizes)
+        timed_size_codes = (
+            challenge.timed_size_codes() if request.top_up else set(args.sizes)
+        )
         logged = challenge.count_logged_runs() if request.top_up else Counter()
         declared_infeasible = challenge.declared_infeasible_cells()
         children = plan_children(
             args=args,
-            rdd_strategy_names=challenge.rdd_strategy_names(),
+            rdd_strategy_names=rdd_strategy_names(challenge),
             timed_size_codes=timed_size_codes,
             logged=logged,
             declared_infeasible=declared_infeasible,
         )
-        logger.info(f"{challenge.name}: {len(children)} child processes to run")
+        logger.info(f"{challenge.runner_name}: {len(children)} child processes to run")
         for index, child_args in enumerate(children):
-            description = f"{challenge.name} {' '.join(child_args)}"
-            logger.info(f"Child {index + 1}/{len(children)} of {challenge.name}: {' '.join(child_args)}")
+            description = f"{challenge.runner_name} {' '.join(child_args)}"
+            logger.info(
+                f"Child {index + 1}/{len(children)} of {challenge.runner_name}: {' '.join(child_args)}"
+            )
             if request.planning_only:
                 # planning starts no Spark session, so it needs no fresh JVM and runs in this process
                 sys.argv[1:] = [*child_args, "--planning-only"]
-                challenge.module.main()
+                challenge.main()
                 continue
             if not run_child(
                 challenge=challenge,
@@ -147,7 +190,9 @@ def main() -> None:
                 logged=challenge.count_logged_runs(),
                 declared_infeasible=declared_infeasible,
             )
-            logger.info(f"{challenge.name}: {len(short)} cells still below {args.num_runs} timings: {sorted(short)}")
+            logger.info(
+                f"{challenge.runner_name}: {len(short)} cells still below {args.num_runs} timings: {sorted(short)}"
+            )
     if failures:
         logger.error(f"{len(failures)} child processes failed:\n" + "\n".join(failures))
         sys.exit(1)

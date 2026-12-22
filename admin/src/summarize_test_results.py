@@ -41,18 +41,15 @@ class SummarizedPerformanceOfMethodAtDataSize:
 
 
 def read_run_result_file(
-        *,
-        log_file_path: Path | None,
-        key_columns: list[str],
-        regressor_column: str,
-        dependent_variable_column: str,
+    *,
+    log_file_path: Path | None,
+    key_columns: list[str],
+    regressor_column: str,
+    dependent_variable_column: str,
 ) -> pd.DataFrame:
     empty_results = make_empty_pd_dataframe_from_schema(
-        {
-            key_column: str
-            for key_column in key_columns
-        } |
-        {
+        {key_column: str for key_column in key_columns}
+        | {
             regressor_column: float,
             dependent_variable_column: float,
         }
@@ -101,29 +98,31 @@ def read_run_result_file(
             case segment_df:
                 result_files.append(segment_df)
     df = pd.concat(objs=result_files)
-    df = (
-        df
-        .drop(columns=[col for col in df.columns if col.startswith("Unnamed:")])
-        .reset_index(drop=True)
-    )
+    df = df.drop(
+        columns=[col for col in df.columns if col.startswith("Unnamed:")]
+    ).reset_index(drop=True)
     return df
 
 
 def clean_key_field(
-        *,
-        key_field: str,
-        expected_value: str,
-        src_df: pd.DataFrame,
-        src_file_path: Path,
+    *,
+    key_field: str,
+    expected_value: str,
+    src_df: pd.DataFrame,
+    src_file_path: Path,
 ) -> pd.DataFrame:
     src_df = src_df.copy()
     file_language = src_df[key_field].dropna().unique().tolist()
     if len(file_language) > 1:
-        logger.warning(f"Warning: multiple {key_field} found in {src_file_path}: {file_language}")
+        logger.warning(
+            f"Warning: multiple {key_field} found in {src_file_path}: {file_language}"
+        )
     elif 1 == len(file_language):
         actual_value = file_language[0]
         if actual_value != expected_value:
-            logger.warning(f"Warning: {key_field} in {src_file_path} is {actual_value} but expected {expected_value}")
+            logger.warning(
+                f"Warning: {key_field} in {src_file_path} is {actual_value} but expected {expected_value}"
+            )
     src_df[key_field] = expected_value
     return src_df
 
@@ -148,9 +147,7 @@ def analyze_elapsed_time_samples(
     if num_runs > 1:
         elapsed_time_std = cast(float, elapsed_time_samples.std(ddof=1))
         confident_low, confident_high = scipy.stats.norm.interval(
-            confidence,
-            loc=elapsed_time_avg,
-            scale=elapsed_time_std / confidence
+            confidence, loc=elapsed_time_avg, scale=elapsed_time_std / confidence
         )
     else:
         elapsed_time_std = confident_low = confident_high = None
@@ -171,16 +168,20 @@ def analyze_elapsed_time_samples(
 
 
 def summarize_environment_results(
-        *,
-        challenge: Challenge,
-        language: SolutionLanguage,
-        engine: CalcEngine,
-        environment: str,
-        registration: ChallengeResultLogFileRegistration,
-        common_key_fields: list[str],
+    *,
+    challenge: Challenge,
+    language: SolutionLanguage,
+    engine: CalcEngine,
+    environment: str,
+    registration: ChallengeResultLogFileRegistration,
+    common_key_fields: list[str],
 ) -> list[SummarizedPerformanceOfMethodAtDataSize]:
     strategies_by_name = {x.strategy_name: x for x in registration.strategies}
-    result_file_path = Path("..") / ENGINE_FOLDER_MAP[engine] / registration.result_file_path[environment]
+    result_file_path = (
+        Path("..")
+        / ENGINE_FOLDER_MAP[engine]
+        / registration.result_file_path[environment]
+    )
     regressor_column_name = registration.regressor_column_name
     elapsed_time_column_name = registration.elapsed_time_column_name
     df = read_run_result_file(
@@ -191,9 +192,15 @@ def summarize_environment_results(
     )
     clean_regressor_df = df[regressor_column_name].round(0).astype(int)
     if (clean_regressor_df - df[regressor_column_name]).abs().max() > 0:
-        logger.warning(f"Warning: regressor values in {result_file_path} are not integers")
+        logger.warning(
+            f"Warning: regressor values in {result_file_path} are not integers"
+        )
     df[regressor_column_name] = clean_regressor_df
-    for key_field, expected_value in (("language", language), ("engine", engine), ("challenge", challenge)):
+    for key_field, expected_value in (
+        ("language", language),
+        ("engine", engine),
+        ("challenge", challenge),
+    ):
         df = clean_key_field(
             key_field=key_field,
             expected_value=expected_value,
@@ -206,38 +213,55 @@ def summarize_environment_results(
         if strategy_name not in strategies_by_name:
             logger.warning(
                 f"Warning: strategy {strategy_name} in results but not in challenge registration for "
-                f"language {language}, engine {engine}, challenge {challenge}")
+                f"language {language}, engine {engine}, challenge {challenge}"
+            )
             continue
         strategy = strategies_by_name[strategy_name]
         if is_declared_infeasible(
-                infeasible_beyond_regressor_value=strategy.infeasible_beyond_regressor_value,
-                regressor_value=int(regressor_value)):
-            logger.debug(f"Skipping {strategy_name} at declared-infeasible {regressor_column_name}={regressor_value}")
+            infeasible_beyond_regressor_value=strategy.infeasible_beyond_regressor_value,
+            regressor_value=int(regressor_value),
+        ):
+            logger.debug(
+                f"Skipping {strategy_name} at declared-infeasible {regressor_column_name}={regressor_value}"
+            )
             continue
-        summaries.append(analyze_elapsed_time_samples(
-            challenge=Challenge(strategy.challenge),
-            strategy_name=strategy_name,
-            language=language,
-            engine=engine,
-            environment=environment,
-            interface=strategy.interface,
-            regressor_value=regressor_value,
-            elapsed_time_samples=cast(pd.Series, group[elapsed_time_column_name]),
-        ))
+        summaries.append(
+            analyze_elapsed_time_samples(
+                challenge=Challenge(strategy.challenge),
+                strategy_name=strategy_name,
+                language=language,
+                engine=engine,
+                environment=environment,
+                interface=strategy.interface,
+                regressor_value=regressor_value,
+                elapsed_time_samples=cast(pd.Series, group[elapsed_time_column_name]),
+            )
+        )
     return summaries
 
 
 def analyze_run_results():
-    challenge_result_log_registrations = read_challenge_strategy_registration_consolidated()
-    common_key_fields = [x for x in ChallengeStrategyRegistrationKeyColumns.model_fields]
+    challenge_result_log_registrations = (
+        read_challenge_strategy_registration_consolidated()
+    )
+    common_key_fields = [
+        x for x in ChallengeStrategyRegistrationKeyColumns.model_fields
+    ]
     for challenge in Challenge:
         summary_status: list[SummarizedPerformanceOfMethodAtDataSize] = []
         for language in challenge_result_log_registrations:
             for engine in challenge_result_log_registrations[language]:
-                if challenge not in challenge_result_log_registrations[language][engine]:
-                    logger.debug(f"Did not find {challenge.value} in {language.value} {engine.value} registration")
+                if (
+                    challenge
+                    not in challenge_result_log_registrations[language][engine]
+                ):
+                    logger.debug(
+                        f"Did not find {challenge.value} in {language.value} {engine.value} registration"
+                    )
                     continue
-                registration = challenge_result_log_registrations[language][engine][challenge]
+                registration = challenge_result_log_registrations[language][engine][
+                    challenge
+                ]
                 for environment in registration.result_file_path:
                     environment_summaries = summarize_environment_results(
                         challenge=challenge,
@@ -250,9 +274,11 @@ def analyze_run_results():
                     summary_status.extend(environment_summaries)
                     engine_runs = [x.number_of_runs for x in environment_summaries]
                     if engine_runs:
-                        logger.debug(
-                            f"{challenge.value} on {engine.value} in {environment}: "
-                            f"number_of_runs smallest={min(engine_runs)}, largest={max(engine_runs)}")
+                        logger.info(
+                            f"{challenge.value:<11} on {engine.value:<22} in {environment:<8}: "
+                            f"number_of_runs smallest={min(engine_runs):>4}, "
+                            f"largest={max(engine_runs):>4}"
+                        )
         print_summary(
             challenge=challenge,
             summary_status=summary_status,
@@ -260,8 +286,8 @@ def analyze_run_results():
 
 
 def print_summary(
-        challenge: Challenge,
-        summary_status: list[SummarizedPerformanceOfMethodAtDataSize],
+    challenge: Challenge,
+    summary_status: list[SummarizedPerformanceOfMethodAtDataSize],
 ):
     file_report_file_path = FINAL_REPORT_FILE_PATH.format(
         year=TESTING_YEAR,
@@ -271,7 +297,9 @@ def print_summary(
     if len(summary_status) > 0:
         logger.debug(f"Summarizing challenge: {challenge}")
         df = pd.DataFrame(summary_status)
-        df = df.sort_values(by=["challenge", "language", "interface", "strategy_name", "environment"])
+        df = df.sort_values(
+            by=["challenge", "language", "interface", "strategy_name", "environment"]
+        )
         df.to_csv(file_report_file_path, index=False)
 
 

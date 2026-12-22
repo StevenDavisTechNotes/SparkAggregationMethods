@@ -13,13 +13,15 @@ from src.challenges.sectional.sectional_test_data_types_pyspark import (
 )
 from src.utils.tidy_session_pyspark import TidySparkSession
 
+# cSpell:ignore footerless
+
 
 def sectional_pyspark_rdd_mappart_odd_even(
-        spark_session: TidySparkSession,
-        exec_params: SectionalExecutionParametersPyspark,
-        data_set: SectionalDataSetPyspark,
+    spark_session: TidySparkSession,
+    exec_params: SectionalExecutionParametersPyspark,
+    data_set: SectionalDataSetPyspark,
 ) -> TChallengePythonPysparkAnswer:
-    if data_set.data_description.num_students > pow(10, 7-1):
+    if data_set.data_description.num_students > pow(10, 7 - 1):
         return "infeasible", "Times out"
     section_maximum_size = data_set.section_maximum
     filename = data_set.source_data_file_path
@@ -33,28 +35,31 @@ def sectional_pyspark_rdd_mappart_odd_even(
         filename=filename,
         numPartitions=target_num_partitions,
     )
-    rddSegmentsEven = cast(Any, rddTypedWithIndex) \
-        .keyBy(lambda x: (x.Index // SegmentSize, x.Index)) \
+    rddSegmentsEven = (
+        cast(Any, rddTypedWithIndex)
+        .keyBy(lambda x: (x.Index // SegmentSize, x.Index))
         .repartitionAndSortWithinPartitions(
-            numPartitions=target_num_partitions,
-            partitionFunc=lambda x: x[0]) \
+            numPartitions=target_num_partitions, partitionFunc=lambda x: x[0]
+        )
         .map(lambda x: x[1])
-    rddSegmentsOdd = cast(Any, rddTypedWithIndex) \
-        .keyBy(lambda x: ((x.Index - SegmentOffset) // SegmentSize, x.Index)) \
+    )
+    rddSegmentsOdd = (
+        cast(Any, rddTypedWithIndex)
+        .keyBy(lambda x: ((x.Index - SegmentOffset) // SegmentSize, x.Index))
         .repartitionAndSortWithinPartitions(
-            numPartitions=target_num_partitions,
-            partitionFunc=lambda x: x[0]) \
-        .filter(lambda x: x[0][0] >= 0) \
+            numPartitions=target_num_partitions, partitionFunc=lambda x: x[0]
+        )
+        .filter(lambda x: x[0][0] >= 0)
         .map(lambda x: x[1])
+    )
     rddSegments = rddSegmentsEven.union(rddSegmentsOdd)
 
     rddParallelMapPartitionsInter = rddSegments.mapPartitions(aggregate)
     rddParallelMapPartitions = (
-        rddParallelMapPartitionsInter
-        .keyBy(lambda x: (x.StudentId, x.SourceLines))
+        rddParallelMapPartitionsInter.keyBy(lambda x: (x.StudentId, x.SourceLines))
         .repartitionAndSortWithinPartitions(
-            numPartitions=target_num_partitions,
-            partitionFunc=lambda x: x[0])
+            numPartitions=target_num_partitions, partitionFunc=lambda x: x[0]
+        )
         .map(lambda x: x[1])
         .mapPartitions(choose_complete_section)
         .sortBy(lambda x: x.StudentId)
@@ -63,7 +68,7 @@ def sectional_pyspark_rdd_mappart_odd_even(
 
 
 def aggregate(
-        iterator: Iterable[LabeledTypedRow],
+    iterator: Iterable[LabeledTypedRow],
 ) -> Iterable[StudentSummary]:
     student = None
     trimester = None
@@ -71,9 +76,9 @@ def aggregate(
     for labeled_row in iterator:
         index = labeled_row.Index
         if prevIndex + 1 != index:
-            if student is not None:
+            if student is not None and student.LastMajor is not None:
                 yield student.grade_summary()
-                student = None
+            student = None
         prevIndex = index
         rec = labeled_row.Value
         complete_student, student, trimester = accumulate_one_line(
@@ -84,16 +89,22 @@ def aggregate(
         if complete_student is not None:
             yield complete_student
     if student is not None:
-        yield student.grade_summary()
+        if student.LastMajor is not None:
+            yield student.grade_summary()
+        else:
+            pass  # discard incomplete student records
 
 
 def accumulate_one_line(
-        rec: TypedLine,
-        student: MutableStudent | None,
-        trimester: MutableTrimester | None,
+    rec: TypedLine,
+    student: MutableStudent | None,
+    trimester: MutableTrimester | None,
 ) -> tuple[StudentSummary | None, MutableStudent | None, MutableTrimester | None]:
     complete_student: StudentSummary | None = None
     if isinstance(rec, StudentHeader):
+        # No LastMajor guard here: rows within a segment are contiguous and every student's trimester footer
+        # precedes the next student's header, so a header never follows a footerless student. A student cut
+        # off by a segment boundary is handled by `aggregate` (index gap or end of partition) instead.
         if student is not None:
             complete_student = student.grade_summary()
         student = MutableStudent(rec.StudentId, rec.StudentName)
@@ -123,7 +134,7 @@ def accumulate_one_line(
 
 
 def choose_complete_section(
-        iterator: Iterable[StudentSummary]
+    iterator: Iterable[StudentSummary],
 ) -> Iterable[StudentSummary]:
     held = None
     for rec in iterator:

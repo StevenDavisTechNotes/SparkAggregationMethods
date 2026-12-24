@@ -55,6 +55,14 @@ sectional,sectional_pyspark_rdd_reduce_asymm_part,python,pyspark,wsl,rdd,1000,2,
 sectional,sectional_pyspark_rdd_reduce_asymm_part,python,pyspark,wsl,rdd,10000,2,2.9892114400863647,0.4339336684371283,2.0939542171220316,3.884468663050698
 sectional,sectional_pyspark_rdd_reduce_asymm_part,python,pyspark,wsl,rdd,100000,2,22.37945806980133,0.40478052473474885,21.544347280197822,23.21456885940484
 sectional,sectional_pyspark_rdd_reduce_asymm_part,python,pyspark,wsl,rdd,1000000,2,222.4246472120285,1.7412351746539931,218.83227012683258,226.01702429722442
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,1,2,0.0030566453933715,0.0034636280106252705,-0.004089234771543916,0.010202525558286917
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,10,2,0.0038950443267821997,0.003905832745201571,-0.004163157262935999,0.011953245916500398
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,100,2,0.00999617576599115,0.0071383274385930584,-0.00473105022295248,0.02472340175493478
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,1000,2,0.05514860153198235,0.01611156007395647,0.021908519974394802,0.0883886830895699
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,10000,2,0.4496468305587768,0.01636494692720398,0.41588398152064077,0.48340967959691283
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,100000,2,4.4054646492004395,0.14101256552423264,4.11453880731087,4.696390491090009
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,1000000,2,43.47914779186249,0.28760655390306594,42.885780963054394,44.07251462067058
+sectional,sectional_py_st_linear_file_read,python,python_single_threaded,windows,single_threaded,10000000,2,444.9040356874466,9.5381482565539,425.2256914116054,464.5823799632878
 sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,1,2,0.00661218166351315,0.007537373800294203,-0.008938324848689415,0.022162688175715716
 sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,10,2,0.0034166574478149,0.0009125635639579076,0.001533929322592781,0.005299385573037019
 sectional,sectional_py_st_linear_file_read,python,python_single_threaded,wsl,single_threaded,100,2,0.004922866821289,0.000597473724490478,0.00369020684054127,0.00615552680203673

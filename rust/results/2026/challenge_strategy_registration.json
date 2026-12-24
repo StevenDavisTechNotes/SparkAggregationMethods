@@ -3,7 +3,8 @@
         "rust_native": {
             "vanilla": {
                 "result_file_path": {
-                    "wsl": "results/2026/wsl/vanilla_rust_rust_native_runs.csv"
+                    "wsl": "results/2026/wsl/vanilla_rust_rust_native_runs.csv",
+                    "windows": "results/2026/windows/vanilla_rust_rust_native_runs.csv"
                 },
                 "regressor_column_name": "num_source_rows",
                 "elapsed_time_column_name": "elapsed_time",

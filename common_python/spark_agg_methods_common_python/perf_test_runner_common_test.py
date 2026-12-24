@@ -9,7 +9,7 @@ from spark_agg_methods_common_python.perf_test_common import (
     SolutionLanguage, assemble_itinerary,
 )
 from spark_agg_methods_common_python.perf_test_runner_common import (
-    QUICK_NUM_SIZES, ChallengeRunner, missing_runs, parse_request,
+    QUICK_NUM_SIZES, ChallengeRunner, missing_runs, parse_request, shortfall_groups,
 )
 
 
@@ -88,6 +88,27 @@ def test_missing_runs_and_itinerary_skip_declared_infeasible_cells():
         assemble_itinerary(args, declared_infeasible=declared_infeasible)
         == [("a", "3_3_1k")] * 2
     )
+
+
+def test_shortfall_groups_cover_exactly_the_missing_cells():
+    args = RunnerArgumentsBase(
+        num_runs=3,
+        random_seed=None,
+        shuffle=False,
+        sizes=["s1", "s2", "s3"],
+        strategy_names=["a", "b"],
+        planning_only=False,
+    )
+    remaining = {("a", "s1"): 2, ("a", "s2"): 1, ("b", "s2"): 2, ("b", "s3"): 2}
+    groups = shortfall_groups(args, remaining)
+    covered = Counter(
+        (strategy, size)
+        for shortfall, strategies, sizes in groups
+        for strategy in strategies
+        for size in sizes
+        for _ in range(shortfall)
+    )
+    assert covered == Counter({cell: n for cell, n in remaining.items() for _ in range(n)})
 
 
 def test_infeasible_fields_must_be_set_together():

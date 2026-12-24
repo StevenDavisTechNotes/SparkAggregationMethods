@@ -208,8 +208,15 @@ def summarize_environment_results(
             src_file_path=result_file_path,
         )
     summaries: list[SummarizedPerformanceOfMethodAtDataSize] = []
+    expected_regressor_values = set(registration.expected_regressor_values)
     group_iterator = cast(Any, df.groupby(by=["strategy_name", regressor_column_name]))
     for (strategy_name, regressor_value), group in group_iterator:
+        if int(regressor_value) not in expected_regressor_values:
+            logger.debug(
+                f"Skipping {strategy_name} at {regressor_column_name}={regressor_value}: "
+                f"not a size the {engine} {challenge} runner still runs"
+            )
+            continue
         if strategy_name not in strategies_by_name:
             logger.warning(
                 f"Warning: strategy {strategy_name} in results but not in challenge registration for "

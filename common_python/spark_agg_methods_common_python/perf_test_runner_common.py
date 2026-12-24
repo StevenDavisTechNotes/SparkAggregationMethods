@@ -102,6 +102,31 @@ def missing_runs(
     return {cell: n for cell, n in shortfalls.items() if n > 0}
 
 
+def shortfall_groups(
+    args: RunnerArgumentsBase,
+    remaining: dict[Cell, int],
+) -> list[tuple[int, list[str], list[str]]]:
+    """(shortfall, strategy names, size codes) groups whose cross products cover exactly the cells of ``remaining``.
+
+    A runner runs every listed strategy at every listed size, so a group's strategies must all lack the same
+    number of runs at the same sizes; otherwise cells that are already complete would be run again.
+    """
+    sizes_by_strategy_and_shortfall: dict[tuple[str, int], list[str]] = {}
+    for size_code in args.sizes:
+        for strategy_name in args.strategy_names:
+            shortfall = remaining.get((strategy_name, size_code))
+            if shortfall is not None:
+                sizes_by_strategy_and_shortfall.setdefault((strategy_name, shortfall), []).append(size_code)
+    strategies_by_group: dict[tuple[int, tuple[str, ...]], list[str]] = {}
+    for (strategy_name, shortfall), size_codes in sizes_by_strategy_and_shortfall.items():
+        strategies_by_group.setdefault((shortfall, tuple(size_codes)), []).append(strategy_name)
+    return [
+        (shortfall, strategy_names, list(size_codes))
+        for (shortfall, size_codes), strategy_names in sorted(
+            strategies_by_group.items(), key=lambda item: (-item[0][0], item[0][1]))
+    ]
+
+
 @dataclass(frozen=True)
 class PerfRunnerRequest:
     num_runs: int  # the exact number of runs per cell, or with ``top_up`` the number of timings to end up with
@@ -191,25 +216,16 @@ def run_challenges_in_process(
             logged=challenge.count_logged_runs(),
             declared_infeasible=declared_infeasible,
         )
-        for shortfall in sorted(set(remaining.values()), reverse=True):
-            cells = [cell for cell, n in remaining.items() if n == shortfall]
+        for shortfall, strategy_names, size_codes in shortfall_groups(args, remaining):
             sys.argv = [
                 program,
                 *request.argv_for(challenge),
                 "--runs",
                 str(shortfall),
                 "--size",
-                *[
-                    x
-                    for x in args.sizes
-                    if any(x == size_code for _, size_code in cells)
-                ],
+                *size_codes,
                 "--strategy",
-                *[
-                    x
-                    for x in args.strategy_names
-                    if any(x == strategy for strategy, _ in cells)
-                ],
+                *strategy_names,
             ]
             challenge.main()
         sys.argv = [program, *request.argv_for(challenge)]
